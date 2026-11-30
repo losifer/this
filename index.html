@@ -359,14 +359,120 @@
       border: 1px solid rgba(var(--fg-rgb), 0.18);
       color: rgba(var(--fg-rgb), 0.85);
     }
-    /* the diagram is white line art; use it as a mask so it takes the theme colour */
+    /* the diagram ships on charcoal; #diagram-paper recolours it to the page */
     .diagram {
-      margin-top: clamp(24px, 4vh, 40px);
+      display: block;
       width: 100%;
-      aspect-ratio: 2500 / 1252;
-      background: rgba(var(--fg-rgb), 0.85);
-      -webkit-mask: url(double-diamond.webp) center / contain no-repeat;
-      mask: url(double-diamond.webp) center / contain no-repeat;
+      height: auto;
+      aspect-ratio: 3200 / 2080;
+      filter: url(#diagram-paper);
+    }
+    /* click the diagram to open the zoom viewer */
+    .diagram-figure { position: relative; margin-top: clamp(24px, 4vh, 40px); }
+    .diagram-zoom {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      border: 0;
+      border-radius: 8px;
+      background: none;
+      cursor: zoom-in;
+    }
+    .diagram-zoom:focus-visible { outline: 2px solid rgba(var(--fg-rgb), 0.5); outline-offset: 4px; }
+    .diagram-hint {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px 6px 10px;
+      border-radius: 999px;
+      background: rgba(var(--fg-rgb), 0.08);
+      color: rgba(var(--fg-rgb), 0.8);
+      font: 500 12px/1 "Inter", system-ui, sans-serif;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .diagram-hint svg { width: 14px; height: 14px; }
+    .diagram-zoom:hover .diagram-hint, .diagram-zoom:focus-visible .diagram-hint { opacity: 1; }
+    @media (hover: none) { .diagram-hint { opacity: 1; } }
+
+    /* zoom viewer: full-screen dialog; the image pans and scales inside */
+    .lightbox.zoomer {
+      width: 100vw;
+      height: 100vh;
+      max-width: none;
+      max-height: none;
+    }
+    .zoom-stage {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      touch-action: none;
+      cursor: zoom-out;
+    }
+    .zoom-view {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform-origin: 0 0;
+      max-width: none;
+      border-radius: 12px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+      cursor: zoom-in;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-user-drag: none;
+      will-change: transform;
+    }
+    .zoom-view.is-filtered { filter: url(#diagram-paper); }
+    .zoom-stage.can-pan .zoom-view { cursor: grab; }
+    .zoom-stage.is-dragging .zoom-view { cursor: grabbing; }
+    .zoom-view.is-easing { transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    .zoom-controls {
+      position: fixed;
+      left: 50%;
+      bottom: clamp(16px, 3vh, 32px);
+      transform: translateX(-50%);
+      display: flex;
+      gap: 2px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(20, 10, 16, 0.62);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+    .zoom-btn {
+      display: grid;
+      place-items: center;
+      min-width: 40px;
+      height: 40px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: 999px;
+      background: none;
+      color: #f3e9d7;
+      font: 500 13px/1 "Inter", system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: background-color 0.2s ease, opacity 0.2s ease;
+    }
+    .zoom-btn svg { width: 18px; height: 18px; }
+    .zoom-btn:hover:not(:disabled), .zoom-btn:focus-visible { background: rgba(243, 233, 215, 0.14); }
+    .zoom-btn:focus-visible { outline: 1px solid rgba(243, 233, 215, 0.6); outline-offset: 2px; }
+    .zoom-btn:disabled { opacity: 0.35; cursor: default; }
+    .zoom-level { min-width: 64px; }
+    /* the zoomed image is paper-coloured, so the close button needs a dark pill */
+    .zoomer .lightbox-close {
+      z-index: 1;
+      background: rgba(20, 10, 16, 0.62);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+    .zoomer .lightbox-close:hover, .zoomer .lightbox-close:focus-visible { background: rgba(20, 10, 16, 0.82); }
+    @media (prefers-reduced-motion: reduce) {
+      .zoom-view.is-easing { transition: none; }
     }
     .skeleton { margin-top: 24px; display: grid; gap: 12px; }
     .skeleton span {
@@ -1025,7 +1131,15 @@
           <p>I am a digital product designer with a passion for creating experiences that keep people engaged. My strengths include user experience design, design systems, visual design, prototyping, and interactive animation.</p>
           <hr class="rule">
           <p>My design process makes use of the double diamond approach to solve problems.</p>
-          <div class="diagram" role="img" aria-label="Double diamond design process. A challenge leads into four phases, ending in an outcome. Discover: surveys, customer interviews, stakeholder interviews, requirements, competitive analysis, documentation. Define: define the customer, customer journey map, task analysis, identify themes, look for opportunities. Ideate: brainstorm solutions, whiteboard, sketch and wireframe, define user stories, lo-fi mock-ups, prototype, test and validate. Deliver: refine, test and validate, usability testing, iterate on user feedback, fit and finish, deliver, document."></div>
+          <figure class="diagram-figure">
+          <button class="diagram-zoom" type="button" aria-label="Zoom into the double diamond diagram">
+            <span class="diagram-hint" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg>
+              Zoom
+            </span>
+          </button>
+          <img class="diagram" src="ai-bouble-diamond.webp" width="3200" height="2080" loading="lazy" decoding="async" alt="The AI-enhanced double diamond design process. A challenge leads through four phases to an outcome, with human review checkpoints at the start, the midpoint and the end. Inside each diamond runs an AI layer: AI synthesis across Discover and Define, AI generation across Ideate and Deliver. Discover: surveys, customer interviews, stakeholder interviews, requirements, competitive analysis, documentation; with AI: interview transcription and synthesis, survey theme clustering, automated market scans, desk research summaries. Define: define the customer, customer journey map, task analysis, identify themes, look for opportunities; with AI: AI affinity mapping, draft personas from research data, journey maps from analytics, problem statement variants. Ideate: brainstorm solutions, whiteboard, sketch and wireframe, define user stories, lo-fi mock-ups, prototype, test and validate; with AI: generative concept exploration, prompt-to-wireframe, user story drafting, rapid coded prototypes. Deliver: refine, test and validate, usability testing, iterate on user feedback, fit and finish, deliver, document; with AI: session analysis at scale, feedback clustering, accessibility audits, spec and code generation.">
+          </figure>
 
           <hr class="rule">
           <section class="history" aria-labelledby="history-title">
@@ -1672,10 +1786,41 @@
     </button>
   </dialog>
 
+  <!-- zoom viewer for the double diamond (after the clip lightbox, which
+       its script finds as the first .lightbox) -->
+  <dialog class="lightbox zoomer" aria-label="Double diamond diagram, zoomable">
+    <div class="zoom-stage"></div>
+    <div class="zoom-controls">
+      <button class="zoom-btn" type="button" data-zoom="out" aria-label="Zoom out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg>
+      </button>
+      <button class="zoom-btn zoom-level" type="button" data-zoom="reset" aria-label="Fit to screen">100%</button>
+      <button class="zoom-btn" type="button" data-zoom="in" aria-label="Zoom in">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg>
+      </button>
+    </div>
+    <button class="lightbox-close" type="button" aria-label="Close" autofocus>
+      <!-- Phosphor Icons (Light): x — MIT -->
+      <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M204.24,195.76a6,6,0,1,1-8.48,8.48L128,136.49,60.24,204.24a6,6,0,0,1-8.48-8.48L119.51,128,51.76,60.24a6,6,0,0,1,8.48-8.48L128,119.51l67.76-67.75a6,6,0,0,1,8.48,8.48L136.49,128Z"/></svg>
+    </button>
+  </dialog>
+
   <!-- Oil refraction for the page content as it loads in / out: noise
        displacement, split per colour channel for an oily rainbow fringe.
        Scales are driven from JS; the filter is only applied mid-transition. -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <!-- Double diamond recolour: an exact affine colour map
+           charcoal #1c1c1c -> paper #ece2d3
+           white    #f2f2f0 -> plum  #2a1421
+           orange   #efb46f -> deep orange #9c4516 (4.9:1 on paper)
+         so the diagram sits on the page instead of in a dark box. -->
+    <filter id="diagram-paper" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="
+         0.12137 -0.28567 -0.74924 0 1.02580
+        -0.42466 -0.32727 -0.21267 0 0.99219
+        -0.77672 -0.30051  0.24776 0 0.91853
+         0        0        0       1 0"/>
+    </filter>
     <!-- Portrait duotone, one per theme, using the page's own tones:
            dark:  deep plum shadows -> muted rose highlights
            light: deep plum shadows -> the page's cream -->
@@ -2970,6 +3115,202 @@
       // Esc: animate out instead of the instant native close
       box.addEventListener('cancel', e => { e.preventDefault(); close(); });
       box.addEventListener('close', () => { if (opener) opener.focus({ preventScroll: true }); });
+    })();
+
+    // ---- zoom viewer for the double diamond: wheel / pinch / click / buttons
+    // to zoom, drag to pan; + - 0 and arrow keys too
+    (() => {
+      const trigger = document.querySelector('.diagram-zoom');
+      const box = document.querySelector('.zoomer');
+      if (!trigger || !box) return;
+      const src = trigger.parentElement.querySelector('.diagram');
+      const stage = box.querySelector('.zoom-stage');
+      const level = box.querySelector('[data-zoom="reset"]');
+      const btnIn = box.querySelector('[data-zoom="in"]');
+      const btnOut = box.querySelector('[data-zoom="out"]');
+      let view = null, natW = 0, natH = 0;
+      let s = 1, x = 0, y = 0, w0 = 0, h0 = 0, maxS = 4;
+
+      // Recolour once into a canvas so panning doesn't re-run the SVG filter
+      // every frame. Falls back to the filtered <img> if the canvas can't be
+      // read (e.g. opened from file://).
+      let building = null;
+      const ensureView = () => building || (building = build());
+      async function build() {
+        if (!src.complete || !src.naturalWidth) {
+          src.loading = 'eager';
+          await new Promise(res => {
+            src.addEventListener('load', res, { once: true });
+            src.addEventListener('error', res, { once: true });
+          });
+        }
+        natW = src.naturalWidth || 3200; natH = src.naturalHeight || 2080;
+        try {
+          const c = document.createElement('canvas');
+          c.width = natW; c.height = natH;
+          const g = c.getContext('2d', { willReadFrequently: true });
+          g.drawImage(src, 0, 0);
+          const im = g.getImageData(0, 0, natW, natH), d = im.data;
+          const m = document.querySelector('#diagram-paper feColorMatrix')
+            .getAttribute('values').trim().split(/\s+/).map(Number);
+          for (let i = 0; i < d.length; i += 4) {
+            const r = d[i] / 255, gr = d[i + 1] / 255, b = d[i + 2] / 255;
+            d[i]     = 255 * (m[0]  * r + m[1]  * gr + m[2]  * b + m[4]);
+            d[i + 1] = 255 * (m[5]  * r + m[6]  * gr + m[7]  * b + m[9]);
+            d[i + 2] = 255 * (m[10] * r + m[11] * gr + m[12] * b + m[14]);
+          }
+          g.putImageData(im, 0, 0);
+          c.setAttribute('role', 'img');
+          c.setAttribute('aria-label', src.alt);
+          view = c;
+        } catch (e) {
+          view = new Image();
+          view.src = src.currentSrc || src.src;
+          view.alt = src.alt;
+          view.draggable = false;
+          view.classList.add('is-filtered');
+        }
+        view.classList.add('zoom-view');
+        stage.appendChild(view);
+      }
+
+      function fit() {
+        const W = stage.clientWidth, H = stage.clientHeight;
+        const padX = Math.min(48, W * 0.04);
+        const padY = 80; // room for the close button and the zoom controls
+        const ar = natW / natH;
+        w0 = Math.max(1, Math.min(W - padX * 2, (H - padY * 2) * ar));
+        h0 = w0 / ar;
+        view.style.width = w0 + 'px';
+        view.style.height = h0 + 'px';
+        // up to 1.5x the image's own pixels
+        maxS = Math.max(2, (natW / w0) * 1.5);
+        s = Math.min(s, maxS);
+      }
+      function clamp() {
+        const W = stage.clientWidth, H = stage.clientHeight, sw = w0 * s, sh = h0 * s;
+        x = sw <= W ? (W - sw) / 2 : Math.min(0, Math.max(W - sw, x));
+        y = sh <= H ? (H - sh) / 2 : Math.min(0, Math.max(H - sh, y));
+      }
+      function apply(ease) {
+        if (!view) return;
+        clamp();
+        view.classList.toggle('is-easing', !!ease);
+        view.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+        level.textContent = Math.round(s * 100) + '%';
+        btnOut.disabled = s <= 1.001;
+        btnIn.disabled = s >= maxS - 0.001;
+        stage.classList.toggle('can-pan', s > 1.001);
+      }
+      function zoomAt(ns, px, py, ease) {
+        if (!view) return;
+        ns = Math.min(maxS, Math.max(1, ns));
+        x = px - (px - x) * (ns / s);
+        y = py - (py - y) * (ns / s);
+        s = ns;
+        apply(ease);
+      }
+      const center = () => [stage.clientWidth / 2, stage.clientHeight / 2];
+      const local = e => { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+
+      btnIn.addEventListener('click', () => zoomAt(s * 1.6, ...center(), true));
+      btnOut.addEventListener('click', () => zoomAt(s / 1.6, ...center(), true));
+      level.addEventListener('click', () => zoomAt(1, ...center(), true));
+
+      stage.addEventListener('wheel', e => {
+        e.preventDefault();
+        const dy = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+        // trackpad pinch arrives as ctrl+wheel with small deltas
+        zoomAt(s * Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.002)), ...local(e));
+      }, { passive: false });
+
+      // drag to pan, two fingers to pinch; a tap zooms (on the image) or
+      // closes (on the empty area around it)
+      const pts = new Map();
+      let pinch = null, downX = 0, downY = 0, moved = false;
+      const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+      stage.addEventListener('pointerdown', e => {
+        stage.setPointerCapture(e.pointerId);
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pts.size === 1) { downX = e.clientX; downY = e.clientY; moved = false; }
+        if (pts.size === 2) {
+          const [a, b] = [...pts.values()];
+          pinch = { d: dist(a, b) || 1, s, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+          moved = true;
+        }
+        stage.classList.add('is-dragging');
+      });
+      stage.addEventListener('pointermove', e => {
+        const p = pts.get(e.pointerId);
+        if (!p) return;
+        const dx = e.clientX - p.x, dy = e.clientY - p.y;
+        p.x = e.clientX; p.y = e.clientY;
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) > 4) moved = true;
+        if (pts.size === 1) {
+          x += dx; y += dy;
+          apply();
+        } else if (pts.size === 2 && pinch) {
+          const [a, b] = [...pts.values()];
+          const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+          x += mx - pinch.mx; y += my - pinch.my;
+          pinch.mx = mx; pinch.my = my;
+          const r = stage.getBoundingClientRect();
+          zoomAt(pinch.s * dist(a, b) / pinch.d, mx - r.left, my - r.top);
+        }
+      });
+      function release(e) {
+        if (!pts.has(e.pointerId)) return;
+        pts.delete(e.pointerId);
+        if (pts.size < 2) pinch = null;
+        if (pts.size) return;
+        stage.classList.remove('is-dragging');
+        if (moved || e.type === 'pointercancel' || !view) return;
+        // pointer capture retargets events to the stage, so hit-test the image
+        const r = view.getBoundingClientRect();
+        const onImage = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+        if (onImage) {
+          if (s > 1.001) zoomAt(1, ...local(e), true);
+          else zoomAt(2.5, ...local(e), true);
+        } else {
+          close();
+        }
+      }
+      stage.addEventListener('pointerup', release);
+      stage.addEventListener('pointercancel', release);
+
+      box.addEventListener('keydown', e => {
+        const step = 80;
+        if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomAt(s * 1.6, ...center(), true); }
+        else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomAt(s / 1.6, ...center(), true); }
+        else if (e.key === '0') { e.preventDefault(); zoomAt(1, ...center(), true); }
+        else if (e.key.startsWith('Arrow') && s > 1.001) {
+          e.preventDefault();
+          if (e.key === 'ArrowLeft') x += step;
+          if (e.key === 'ArrowRight') x -= step;
+          if (e.key === 'ArrowUp') y += step;
+          if (e.key === 'ArrowDown') y -= step;
+          apply(true);
+        }
+      });
+
+      window.addEventListener('resize', () => { if (box.open && view) { fit(); apply(); } });
+
+      function close() {
+        box.classList.remove('is-open');
+        setTimeout(() => box.close(), reduceMotion ? 0 : 250);
+      }
+      trigger.addEventListener('click', async () => {
+        await ensureView();
+        if (box.open) return;
+        box.showModal();
+        s = 1;
+        fit();
+        apply();
+        requestAnimationFrame(() => box.classList.add('is-open'));
+      });
+      box.querySelector('.lightbox-close').addEventListener('click', close);
+      box.addEventListener('cancel', e => { e.preventDefault(); close(); });
+      box.addEventListener('close', () => trigger.focus({ preventScroll: true }));
     })();
 
     // ---- Olly intro: port of OllyPage + Mascot (OUI-next sample-pages/olly).
