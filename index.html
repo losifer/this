@@ -489,52 +489,40 @@
     .skeleton span:nth-child(2) { width: 85%; }
     .skeleton span:nth-child(3) { width: 60%; }
 
-    /* scroll edges: content fades out (opacity) and blurs as it scrolls past
-       the top and bottom of the page. The mask sits on the scrolling page
-       itself, so it stays put while the content moves through it. The page
-       padding matches each edge, so nothing is faded at rest. */
+    /* top scroll edge: content fades out (opacity) and blurs as it scrolls up
+       under the header. The mask sits on the scrolling page itself, so it
+       stays put while the content moves through it; the top padding matches
+       the edge, so nothing is faded at rest. The bottom edge is left clear. */
     #page-about, #page-projects, .page--project {
       --edge-top: clamp(80px, 12vh, 132px);
       --edge-bottom: clamp(96px, 14vh, 160px);
       padding-top: var(--edge-top);
       padding-bottom: var(--edge-bottom);
-      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--edge-top), #000 calc(100% - var(--edge-bottom)), transparent);
-      mask-image: linear-gradient(to bottom, transparent, #000 var(--edge-top), #000 calc(100% - var(--edge-bottom)), transparent);
+      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--edge-top));
+      mask-image: linear-gradient(to bottom, transparent, #000 var(--edge-top));
     }
     /* the mask fades the page's own background too, so while a page is open
        the body behind it takes the same colour */
     body:has(.page.is-active) { background-color: #ece2d3; }
-    /* blur + distort: unfilled bands that warp only the content beneath,
-       strongest at the edge and easing off inward. The warp (#edge-distort,
+    /* blur + distort: an unfilled band that warps only the content beneath,
+       strongest at the top and easing off downward. The warp (#edge-distort,
        an SVG displacement) only works as a backdrop filter in Chromium, so
        other browsers get the blur alone. */
-    #page-about::before, #page-about::after,
-    #page-projects::before, #page-projects::after,
-    .page--project::before, .page--project::after {
+    #page-about::before, #page-projects::before, .page--project::before {
       content: "";
       position: fixed;
       left: 0; right: 0;
-      z-index: 2;
-      pointer-events: none;
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
-    }
-    .chromium #page-about::before, .chromium #page-about::after,
-    .chromium #page-projects::before, .chromium #page-projects::after,
-    .chromium .page--project::before, .chromium .page--project::after {
-      backdrop-filter: url(#edge-distort) blur(10px);
-    }
-    #page-about::before, #page-projects::before, .page--project::before {
       top: 0;
       height: var(--edge-top);
+      z-index: 2;
+      pointer-events: none;
+      -webkit-backdrop-filter: blur(28px);
+      backdrop-filter: blur(28px);
       -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent);
       mask-image: linear-gradient(to bottom, #000 20%, transparent);
     }
-    #page-about::after, #page-projects::after, .page--project::after {
-      bottom: 0;
-      height: var(--edge-bottom);
-      -webkit-mask-image: linear-gradient(to top, #000 20%, transparent);
-      mask-image: linear-gradient(to top, #000 20%, transparent);
+    .chromium #page-about::before, .chromium #page-projects::before, .chromium .page--project::before {
+      backdrop-filter: url(#edge-distort) blur(24px);
     }
 
     /* ---- projects: grid on #projects, one sub page per project (#projects/<slug>) */
@@ -1129,8 +1117,8 @@
     <section class="page" id="page-about" data-page="about" aria-labelledby="title-about">
       <div class="portrait" aria-hidden="true"><img src="carlos.jpg" alt="" decoding="async"></div>
       <div class="page-inner">
-        <header class="page-head visually-hidden">
-          <h2 class="page-title" id="title-about" tabindex="-1">Who Is Carlos</h2>
+        <header class="page-head">
+          <h2 class="page-title" id="title-about" tabindex="-1">About Carlos</h2>
         </header>
         <div class="block block--plain">
           <p>I am a digital product designer with a passion for creating experiences that keep people engaged. My strengths include user experience design, design systems, visual design, prototyping, and interactive animation.</p>
@@ -1196,7 +1184,7 @@
 
           <hr class="rule">
           <section class="skills" aria-labelledby="skills-title">
-            <h3 class="section-label" id="skills-title">Skills</h3>
+            <h3 class="section-label" id="skills-title">Capabilities</h3>
             <div class="skill-group">
               <h4 class="skill-heading">Design</h4>
               <ul class="tags">
@@ -1213,31 +1201,13 @@
               </ul>
             </div>
             <div class="skill-group">
-              <h4 class="skill-heading">Code</h4>
+              <h4 class="skill-heading">Tech stack</h4>
               <ul class="tags">
+                <li>HTML</li>
+                <li>CSS</li>
+                <li>React</li>
                 <li>SwiftUI</li>
                 <li>Lottie</li>
-                <li>React</li>
-                <li>HTML / Pug</li>
-                <li>CSS / SCSS / Stylus</li>
-              </ul>
-            </div>
-            <div class="skill-group">
-              <h4 class="skill-heading">Software</h4>
-              <ul class="tags">
-                <li>Figma</li>
-                <li>Framer X</li>
-                <li>Xcode</li>
-                <li>Quartz Composer / Origami</li>
-                <li>Principle</li>
-                <li>Sketch</li>
-                <li>InVision</li>
-                <li>Adobe Illustrator</li>
-                <li>Adobe After Effects</li>
-                <li>Balsamiq</li>
-                <li>Cinema 4D</li>
-                <li>GitHub</li>
-                <li>Visual Studio Code</li>
               </ul>
             </div>
           </section>
