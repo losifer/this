@@ -2,7 +2,9 @@
 """Local dev server with live reload.
 
 Serves the repo like `python3 -m http.server`, and reloads open pages
-whenever a file in the repo changes (edits, new images, git pulls).
+whenever a file in the repo changes (edits, new images, git pulls). If this
+script itself changes, the server restarts and open pages reload once it's
+back up.
 
 Usage (from the repo root):
   python3 tools/dev-server.py [port=8000] [host=127.0.0.1]
@@ -15,6 +17,7 @@ import os
 import sys
 import time
 import threading
+import subprocess
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -24,13 +27,17 @@ SKIP_DIRS = {'.git', 'node_modules', '__pycache__'}
 
 RELOAD_JS = b"""<script>
 (() => {  // dev-server live reload (injected, not part of the site)
-  const es = new EventSource('/__reload');
+  let boot = null;
+  const es = new EventSource('/__reload');   // reconnects on its own after a restart
+  es.addEventListener('hello', e => { if (boot && boot !== e.data) location.reload(); boot = e.data; });
   es.addEventListener('change', () => location.reload());
 })();
 </script>"""
 
 version = 0
 cond = threading.Condition()
+BOOT = str(time.time())          # changes on every restart; pages compare it
+SELF = os.path.abspath(__file__)
 
 
 def snapshot():
@@ -51,8 +58,18 @@ def snapshot():
 def watch():
     global version
     last = snapshot()
+    me = os.stat(SELF).st_mtime
     while True:
         time.sleep(0.5)
+        try:
+            if os.stat(SELF).st_mtime != me:
+                # the server code changed: start a fresh copy, then exit
+                time.sleep(0.2)
+                print('dev-server.py changed, restarting', flush=True)
+                subprocess.Popen([sys.executable, SELF] + sys.argv[1:])
+                os._exit(0)
+        except OSError:
+            pass
         now = snapshot()
         if now != last:
             last = now
@@ -97,6 +114,8 @@ class Handler(SimpleHTTPRequestHandler):
         with cond:
             seen = version
         try:
+            self.wfile.write(f'event: hello\ndata: {BOOT}\n\n'.encode())
+            self.wfile.flush()
             while True:
                 with cond:
                     cond.wait(timeout=15)
@@ -117,7 +136,15 @@ class Handler(SimpleHTTPRequestHandler):
 
 if __name__ == '__main__':
     threading.Thread(target=watch, daemon=True).start()
-    server = ThreadingHTTPServer((HOST, PORT), Handler)
+    ThreadingHTTPServer.allow_reuse_address = True
+    for attempt in range(40):     # a restarting copy waits for the port to free up
+        try:
+            server = ThreadingHTTPServer((HOST, PORT), Handler)
+            break
+        except OSError:
+            time.sleep(0.25)
+    else:
+        raise SystemExit(f'port {PORT} is busy')
     server.daemon_threads = True
     print(f'Serving {ROOT} at http://{HOST}:{PORT} (live reload on)', flush=True)
     server.serve_forever()

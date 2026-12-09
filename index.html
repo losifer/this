@@ -468,6 +468,51 @@
     .zoom-btn:focus-visible { outline: 1px solid rgba(243, 233, 215, 0.6); outline-offset: 2px; }
     .zoom-btn:disabled { opacity: 0.35; cursor: default; }
     .zoom-level { min-width: 64px; }
+    /* ---- Connect page: the "Say hello" form in a centred column */
+    #page-connect .page-inner { max-width: 600px; margin: 0 auto; }
+    .connect-form { display: grid; gap: 14px; }
+    .field { display: grid; gap: 6px; }
+    .field span { font-size: 0.8125rem; font-weight: 500; color: rgba(var(--fg-rgb), 0.7); }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid rgba(var(--fg-rgb), 0.18);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.45);
+      color: rgb(var(--fg-rgb));
+      font: inherit;
+      font-size: 0.9375rem;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .field textarea { resize: vertical; min-height: 112px; line-height: 1.5; }
+    .field input:focus, .field textarea:focus { outline: none; border-color: rgb(var(--fg-rgb)); background: rgba(255, 255, 255, 0.7); }
+    .field [aria-invalid="true"] { border-color: #9c4516; }
+    .connect-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+    .connect-actions { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+    .connect-send {
+      padding: 10px 22px;
+      border: 0; border-radius: 999px;
+      background: rgb(var(--fg-rgb));
+      color: #ece2d3;
+      font: 500 0.9375rem/1 "Inter", system-ui, sans-serif;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .connect-send:hover { transform: translateY(-1px); }
+    .connect-send:focus-visible { outline: 2px solid rgba(var(--fg-rgb), 0.5); outline-offset: 3px; }
+    .connect-send:disabled { opacity: 0.5; cursor: default; transform: none; }
+    .connect-status { font-size: 0.8125rem; line-height: 1.4; color: rgba(var(--fg-rgb), 0.75); }
+    .connect-status.is-error { color: #9c4516; }
+    .connect-links {
+      list-style: none;
+      display: flex;
+      gap: 20px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(var(--fg-rgb), 0.12);
+    }
+    .connect-links a { color: rgb(var(--fg-rgb)); font-size: 0.875rem; font-weight: 500; text-decoration: none; border-bottom: 1px solid rgba(var(--fg-rgb), 0.3); }
+    .connect-links a:hover, .connect-links a:focus-visible { border-bottom-color: rgb(var(--fg-rgb)); }
     /* the zoomed image is paper-coloured, so the close button needs a dark pill */
     .zoomer .lightbox-close {
       z-index: 1;
@@ -493,7 +538,7 @@
        under the header. The mask sits on the scrolling page itself, so it
        stays put while the content moves through it; the top padding matches
        the edge, so nothing is faded at rest. The bottom edge is left clear. */
-    #page-about, #page-projects, .page--project {
+    #page-about, #page-projects, #page-connect, .page--project {
       --edge-top: clamp(80px, 12vh, 132px);
       --edge-bottom: clamp(96px, 14vh, 160px);
       padding-top: var(--edge-top);
@@ -508,7 +553,7 @@
        strongest at the top and easing off downward. The warp (#edge-distort,
        an SVG displacement) only works as a backdrop filter in Chromium, so
        other browsers get the blur alone. */
-    #page-about::before, #page-projects::before, .page--project::before {
+    #page-about::before, #page-projects::before, #page-connect::before, .page--project::before {
       content: "";
       position: fixed;
       left: 0; right: 0;
@@ -521,7 +566,7 @@
       -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent);
       mask-image: linear-gradient(to bottom, #000 20%, transparent);
     }
-    .chromium #page-about::before, .chromium #page-projects::before, .chromium .page--project::before {
+    .chromium #page-about::before, .chromium #page-projects::before, .chromium #page-connect::before, .chromium .page--project::before {
       backdrop-filter: url(#edge-distort) blur(24px);
     }
 
@@ -632,16 +677,34 @@
     /* ---- Olly intro: the Olly presentation from OUI-next (sample-pages/olly),
        on an off-tone panel with a soft radial glow. Text takes the site colours;
        Olly follows the site theme: white in dark, OpenSearch navy in light. */
+    /* the Olly examples (intro, vocabulary cards, chat) are shown in dark
+       mode, using OUI-next's v9 dark tokens (src/themes/v9/v9_colors_dark.scss):
+         canvas #10151e · elevated #191d26 · card #151b26 · form #1c212b
+         border #282e3a · text #fafafa · subdued text 50% */
+    .olly-intro, .vocab-card, .st-chat {
+      --oui-canvas: #10151e;
+      --oui-elevated: #191d26;
+      --oui-card: #151b26;
+      --oui-form: #1c212b;
+      --oui-border: #282e3a;
+      --bg: #10151e;
+      --page-bg: #10151e;
+      --fg: #fafafa;
+      --fg-rgb: 250, 250, 250;
+      --shadow: rgba(0, 0, 0, 0.5);
+      color: rgb(var(--fg-rgb));
+      border-color: var(--oui-border) !important;
+    }
     .olly-intro {
       --oi-text: rgb(var(--fg-rgb));
-      --oi-text-2: rgba(var(--fg-rgb), 0.7);
+      --oi-text-2: rgba(var(--fg-rgb), 0.5);
       --oi-dot: rgba(var(--fg-rgb), 0.12);
       --oi-shadow: rgba(0, 0, 0, 0.55);
       --oi-body-top: #ffffff;                 /* Olly: white palette */
       --oi-body-bottom: #d9dee5;
       --oi-eye: #181028;
-      --oi-bg-center: #43293b;                /* lifted, slightly dusty plum */
-      --oi-bg-edge: #22101b;
+      --oi-bg-center: var(--oui-elevated);
+      --oi-bg-edge: var(--oui-canvas);
       position: relative;
       overflow: hidden;
       border-radius: 16px;
@@ -656,14 +719,6 @@
       font-family: "Source Sans 3", system-ui, -apple-system, sans-serif;
       text-transform: none;
       letter-spacing: normal;
-    }
-    .page .olly-intro {
-      --oi-shadow: rgba(21, 58, 90, 0.28);
-      --oi-body-top: #14558e;                 /* Olly: OpenSearch navy */
-      --oi-body-bottom: #153a5a;
-      --oi-eye: #ffffff;
-      --oi-bg-center: #faf5ec;                /* warm off-white glow */
-      --oi-bg-edge: #ddd0bd;
     }
     .olly-intro stop { transition: stop-color 0.6s ease; }
     .olly-intro .oi-top { stop-color: var(--oi-body-top); }
@@ -788,7 +843,7 @@
       padding: 20px 16px;
       text-align: center;
       border-radius: 16px;
-      background: rgba(var(--fg-rgb), 0.035);
+      background: var(--oui-card);
       border: 1px solid rgba(var(--fg-rgb), 0.08);
     }
     .vocab-mascot { display: block; width: 56px; height: 56px; margin: 0 auto 12px; }
@@ -801,7 +856,7 @@
       line-height: 1;
       letter-spacing: 0.04em;
     }
-    .vocab-states { margin-top: 6px; font-size: 0.75rem; font-weight: 600; color: rgba(var(--fg-rgb), 0.6); }
+    .vocab-states { margin-top: 6px; font-size: 0.75rem; font-weight: 600; color: rgba(var(--fg-rgb), 0.5); }
     .vocab-desc { margin-top: 6px; font-size: 0.8125rem; line-height: 1.5; color: rgba(var(--fg-rgb), 0.8); }
     /* ---- Olly in practice: a live session thread. Olly and the cards reuse
        the vocabulary's gradients and theme vars. */
@@ -810,11 +865,6 @@
       --oi-body-top: #ffffff;
       --oi-body-bottom: #d9dee5;
       --oi-eye: #181028;
-    }
-    .page .vocab, .page .st {
-      --oi-body-top: #14558e;
-      --oi-body-bottom: #153a5a;
-      --oi-eye: #ffffff;
     }
     .st-chat {
       position: relative;
@@ -829,8 +879,7 @@
       overflow: hidden;
       font-size: 0.9375rem;
     }
-    .st-chat { --oi-bg-center: #43293b; --oi-bg-edge: #22101b; }
-    .page .st-chat { --oi-bg-center: #faf5ec; --oi-bg-edge: #ddd0bd; }
+    .st-chat { --oi-bg-center: var(--oui-elevated); --oi-bg-edge: var(--oui-canvas); }
     /* the thread scrolls to the newest message, like a real chat */
     .st-thread { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 28px; padding: 48px 24px 16px; overflow-y: auto; scrollbar-width: none; }
     .st-thread::-webkit-scrollbar { display: none; }
@@ -841,7 +890,7 @@
       max-width: 80%;
       padding: 10px 14px;
       border-radius: 14px 14px 4px 14px;
-      background: rgba(var(--fg-rgb), 0.1);
+      background: var(--oui-form);
       opacity: 0; transform: translateY(8px);
       transition: opacity 0.35s ease, transform 0.35s ease;
     }
@@ -890,9 +939,9 @@
       margin: 0 16px 16px;
       padding: 10px 10px 10px 16px;
       border-radius: 12px;
-      border: 1px solid rgba(var(--fg-rgb), 0.12);
-      background: rgba(var(--fg-rgb), 0.04);
-      color: rgba(var(--fg-rgb), 0.45);
+      border: 1px solid var(--oui-border);
+      background: var(--oui-form);
+      color: rgba(var(--fg-rgb), 0.5);
       font-size: 0.875rem;
     }
     .st-composer svg { width: 28px; height: 28px; padding: 6px; border-radius: 8px; background: rgba(var(--fg-rgb), 0.08); }
@@ -959,6 +1008,7 @@
       gap: clamp(12px, 2vw, 24px);
     }
     .clips--stack { grid-template-columns: 1fr; gap: 24px; }   /* one clip per row, full width */
+    .clips--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* a pair of clips side by side */
     @media (max-width: 640px) { .clips { grid-template-columns: 1fr; } }
     .clip {
       position: relative;
@@ -1108,7 +1158,7 @@
       <li class="nav-home"><a href="#" data-route="home">Home</a></li>
       <li><a href="#projects" data-route="projects">Projects</a></li>
       <li><a href="#about" data-route="about">About</a></li>
-      <li><a href="#contact" data-route="contact">Contact</a></li>
+      <li><a href="#connect" data-route="connect">Connect</a></li>
     </ul>
   </nav>
   <h1>This Is Carlos</h1>
@@ -1279,31 +1329,33 @@
           <div><dt>Date</dt><dd>March – September 2026</dd></div>
           <div><dt>Role</dt><dd>Visual &amp; Motion Design</dd></div>
         </dl>
-        <p class="project-desc">Project description placeholder. A short paragraph on the problem, the audience, what you designed and the outcome.</p>
+        <p class="project-desc">A complete redesign of OpenSearch Dashboards into an agentic workspace. We expanded AI assist to the Olly agent for helping users through their investigations while still letting them drive physical tasks when needed.</p>
+        <p class="project-desc">This is currently released under an experimental flag to limited test users in September 2026.</p>
         <ol class="shots">
           <li>
             <figure class="shot">
-              <img src="projects/opensearch-agentic/1.webp?v=3" alt="Chat with the assistant about payments-db timeout errors next to the matching DNS timeout logs" width="2000" height="1388" loading="lazy" decoding="async">
-              <figcaption>Caption placeholder for screenshot 1.</figcaption>
-            </figure>
-          </li>
-          <li>
-            <figure class="shot">
-              <ul class="clips">
+              <ul class="clips clips--stack">
               <li>
-                <button class="clip" type="button" data-full="projects/opensearch-agentic/videos/1.mp4?v=1" aria-label="Expand clip 1: The assistant’s particle logo animation">
+                <button class="clip" type="button" data-full="projects/opensearch-agentic/videos/1.mp4?v=1" aria-label="Expand clip: The assistant’s particle logo animation">
                   <video class="project-video" src="projects/opensearch-agentic/videos/1-small.mp4?v=1" poster="projects/opensearch-agentic/videos/1.jpg?v=1" width="800" height="554" muted playsinline preload="none" aria-hidden="true"></video>
                   <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
                 </button>
               </li>
+              </ul>
+              <figcaption>Caption placeholder for the particle logo clip.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="shot">
+              <ul class="clips clips--two">
               <li>
-                <button class="clip" type="button" data-full="projects/opensearch-agentic/videos/2.mp4?v=1" aria-label="Expand clip 2: Home screen with a flowing wave background">
+                <button class="clip" type="button" data-full="projects/opensearch-agentic/videos/2.mp4?v=1" aria-label="Expand clip 1: Home screen with a flowing wave background">
                   <video class="project-video" src="projects/opensearch-agentic/videos/2-small.mp4?v=1" poster="projects/opensearch-agentic/videos/2.jpg?v=1" width="800" height="554" muted playsinline preload="none" aria-hidden="true"></video>
                   <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
                 </button>
               </li>
               <li>
-                <button class="clip" type="button" data-full="projects/opensearch-agentic/videos/3.mp4?v=1" aria-label="Expand clip 3: Home screen with a rolling dune background">
+                <button class="clip" type="button" data-full="projects/opensearch-agentic/videos/3.mp4?v=1" aria-label="Expand clip 2: Home screen with a rolling dune background">
                   <video class="project-video" src="projects/opensearch-agentic/videos/3-small.mp4?v=1" poster="projects/opensearch-agentic/videos/3.jpg?v=1" width="800" height="554" muted playsinline preload="none" aria-hidden="true"></video>
                   <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
                 </button>
@@ -1326,14 +1378,8 @@
           </li>
           <li>
             <figure class="shot">
-              <img src="projects/opensearch-agentic/4.webp?v=3" alt="Agentic home screen: the assistant character above &quot;What should we investigate?&quot;, active warnings and suggested questions" width="2000" height="1388" loading="lazy" decoding="async">
-              <figcaption>Caption placeholder for screenshot 4.</figcaption>
-            </figure>
-          </li>
-          <li>
-            <figure class="shot">
               <img src="projects/opensearch-agentic/5.webp?v=3" alt="Chat suggesting a connection pool fix next to a payments-db trace analysis with a trace waterfall and exhaustion timeline" width="2000" height="1388" loading="lazy" decoding="async">
-              <figcaption>Caption placeholder for screenshot 5.</figcaption>
+              <figcaption>Caption placeholder for screenshot 4.</figcaption>
             </figure>
           </li>
         </ol>
@@ -1739,6 +1785,42 @@
             </figure>
           </li>
         </ol>
+      </div>
+    </section>
+    <!-- ===== Connect: "Say hello" form. It posts to Web3Forms, which emails
+         it on (WEB3FORMS_KEY in the script holds the form's access key). ===== -->
+    <section class="page" id="page-connect" data-page="connect" aria-labelledby="title-connect">
+      <div class="page-inner">
+        <header class="page-head">
+          <h2 class="page-title" id="title-connect" tabindex="-1">Say hello</h2>
+        </header>
+          <form class="connect-form" novalidate>
+            <label class="field">
+              <span>Name</span>
+              <input name="name" type="text" autocomplete="name" required maxlength="200">
+            </label>
+            <label class="field">
+              <span>Email</span>
+              <input name="email" type="email" autocomplete="email" required maxlength="320">
+            </label>
+            <label class="field">
+              <span>Message</span>
+              <textarea name="message" rows="5" required maxlength="5000"></textarea>
+            </label>
+            <!-- spam trap: real people never see or fill this -->
+            <input class="connect-trap" name="botcheck" type="checkbox" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <input type="hidden" name="subject" value="New message from thisiscarlos">
+            <input type="hidden" name="from_name" value="thisiscarlos">
+            <div class="connect-actions">
+              <button class="connect-send" type="submit">Send</button>
+              <p class="connect-status" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+          <ul class="connect-links">
+            <!-- TODO: add the real profile URLs -->
+            <li><a href="#" target="_blank" rel="noopener noreferrer" data-todo>LinkedIn</a></li>
+            <li><a href="#" target="_blank" rel="noopener noreferrer" data-todo>Instagram</a></li>
+          </ul>
       </div>
     </section>
   </main>
@@ -2968,7 +3050,7 @@
     function route(instant) {
       const h = location.hash.slice(1);
       const next = h === '' ? 'home' : pages.has(h) ? h : null;
-      if (next === null || next === current) return; // e.g. #contact: nothing yet
+      if (next === null || next === current) return; // unknown hash: stay put
       // project pages always open at the top
       if (next.includes('/')) pages.get(next).scrollTop = 0;
       // hide scrollbars for the length of the transition (the longest, home
@@ -3606,6 +3688,58 @@
       new IntersectionObserver(([e]) => { inView = e.isIntersecting; sync(); }, { threshold: 0.4 }).observe($('.st-chat'));
       refresh();
       sync();
+    })();
+
+    // ---- Connect: the "Say hello" form. Messages go to Web3Forms, which
+    // emails them to the site owner. Its access key is meant to sit in the
+    // page (it can only send to the owner's address).
+    (() => {
+      const WEB3FORMS_KEY = '390ec8d2-b974-4fa1-b7ff-a04a9a3d2f82';
+      const page = document.getElementById('page-connect');
+      if (!page) return;
+      const form = page.querySelector('.connect-form');
+      const status = page.querySelector('.connect-status');
+      const send = page.querySelector('.connect-send');
+      const say = (msg, isError) => { status.textContent = msg; status.classList.toggle('is-error', !!isError); };
+      page.querySelectorAll('[data-todo]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+
+      form.addEventListener('submit', async e => {
+        e.preventDefault();
+        const fields = ['name', 'email', 'message'].map(n => form.elements[n]);
+        let firstBad = null;
+        fields.forEach(f => {
+          f.value = f.value.trim();
+          const bad = !f.checkValidity();
+          f.setAttribute('aria-invalid', bad ? 'true' : 'false');
+          if (bad && !firstBad) firstBad = f;
+        });
+        if (firstBad) {
+          say(firstBad.name === 'email' && firstBad.value ? 'Please enter a valid email address.' : 'Please fill in every field.', true);
+          firstBad.focus();
+          return;
+        }
+        if (!WEB3FORMS_KEY) { say('Sorry, messages can\u2019t be sent just yet.', true); return; }
+        send.disabled = true;
+        say('Sending\u2026');
+        try {
+          const body = new FormData(form);
+          body.append('access_key', WEB3FORMS_KEY);
+          const res = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            body,
+            headers: { Accept: 'application/json' },
+          });
+          const out = await res.json().catch(() => ({}));
+          if (!res.ok || !out.success) throw new Error(out.message || res.status);
+          form.reset();
+          fields.forEach(f => f.removeAttribute('aria-invalid'));
+          say('Thanks! Your message is on its way.');
+        } catch (err) {
+          say('Something went wrong. Please try again in a moment.', true);
+        } finally {
+          send.disabled = false;
+        }
+      });
     })();
 
     window.addEventListener('hashchange', () => { route(false); viaNext = false; });
