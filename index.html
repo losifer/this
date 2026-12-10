@@ -312,6 +312,7 @@
     }
     .block--plain { background: none; border: 0; border-radius: 0; padding: 0; }
     .block p { max-width: 60ch; }
+    .block > p + p { margin-top: 1em; }
     .rule {
       border: 0;
       height: 1px;
@@ -319,6 +320,17 @@
       margin: clamp(28px, 5vh, 48px) 0;
     }
     /* work history */
+    /* About, under the title: location, live local time and weather */
+    .local { display: flex; flex-wrap: wrap; gap: 16px clamp(28px, 6vw, 56px); margin-bottom: clamp(28px, 5vh, 44px); }
+    .local dt {
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: rgba(var(--fg-rgb), 0.55);
+      margin-bottom: 6px;
+    }
+    .local dd { font-size: 1.0625rem; color: rgb(var(--fg-rgb)); font-variant-numeric: tabular-nums; }
     .section-label {
       font-family: "Bebas Neue", sans-serif;
       font-weight: 400;
@@ -328,8 +340,9 @@
       color: rgb(var(--fg-rgb));
       margin-bottom: clamp(20px, 3vh, 32px);
     }
-    .jobs { list-style: none; display: grid; gap: clamp(32px, 5vh, 48px); }
-    .job-head { margin-bottom: 12px; }
+    .jobs { list-style: none; display: grid; gap: 24px; }
+    /* a light rule between jobs (about half the strength of the section rules) */
+    .job + .job { padding-top: 24px; border-top: 1px solid rgba(var(--fg-rgb), 0.08); }
     .job-company {
       font-size: 1.125rem;
       font-weight: 500;
@@ -337,9 +350,10 @@
       color: rgb(var(--fg-rgb));
     }
     .job-role { color: rgba(var(--fg-rgb), 0.85); }
-    .job-meta { font-size: 0.875rem; color: rgba(var(--fg-rgb), 0.55); }
-    .job ul { margin: 12px 0 0 1.1em; display: grid; gap: 6px; }
-    .job ul li::marker { color: rgba(var(--fg-rgb), 0.4); }
+    /* dates sit on the right, level with the company name */
+    .job-head { display: grid; grid-template-columns: 1fr auto; column-gap: 16px; }
+    .job-head > * { grid-column: 1; }
+    .job-head > .job-date { grid-column: 2; grid-row: 1; align-self: baseline; text-align: right; white-space: nowrap; font-size: 0.875rem; color: rgba(var(--fg-rgb), 0.55); font-variant-numeric: tabular-nums; }
     /* skills */
     .skill-group + .skill-group { margin-top: clamp(24px, 4vh, 32px); }
     .skill-heading {
@@ -359,7 +373,8 @@
       border: 1px solid rgba(var(--fg-rgb), 0.18);
       color: rgba(var(--fg-rgb), 0.85);
     }
-    /* the diagram is pre-coloured on the exact page paper (#ece2d3) */
+    /* the diagram is pre-coloured in the dark palette: plum #2a1421 ground,
+       cream #f3e9d7 lines, warm orange #efb46f for the AI layer */
     .diagram {
       display: block;
       width: 100%;
@@ -380,11 +395,11 @@
     .diagram-zoom:focus-visible { outline: 2px solid rgba(var(--fg-rgb), 0.5); outline-offset: 4px; }
     /* hover: a magnifier. The diagram zooms in inside its frame and pans to
        follow the pointer (origin set by script); clicking opens the viewer */
-    .diagram-figure { overflow: hidden; border-radius: 8px; }
+    .diagram-figure { overflow: hidden; border-radius: 12px; background: #2a1421; }
     .diagram { transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
     .diagram-figure.is-magnified .diagram { transform: scale(2.5); }
     /* over the magnified diagram the hint needs a solid backing to stay legible */
-    .diagram-figure.is-magnified .diagram-hint { background: #ece2d3; box-shadow: 0 2px 10px rgba(42, 20, 33, 0.12); }
+    .diagram-figure.is-magnified .diagram-hint { background: #2a1421; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35); }
     .diagram-hint {
       position: absolute;
       right: 8px;
@@ -394,8 +409,8 @@
       gap: 6px;
       padding: 6px 12px 6px 10px;
       border-radius: 999px;
-      background: rgba(var(--fg-rgb), 0.08);
-      color: rgba(var(--fg-rgb), 0.8);
+      background: rgba(243, 233, 215, 0.12);
+      color: rgba(243, 233, 215, 0.85);
       font: 500 12px/1 "Inter", system-ui, sans-serif;
       opacity: 0;
       transition: opacity 0.25s ease;
@@ -425,7 +440,7 @@
       transform-origin: 0 0;
       max-width: none;
       border-radius: 12px;
-      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 16px 48px rgba(42, 20, 33, 0.22);
       cursor: zoom-in;
       user-select: none;
       -webkit-user-select: none;
@@ -444,9 +459,7 @@
       gap: 2px;
       padding: 4px;
       border-radius: 999px;
-      background: rgba(20, 10, 16, 0.62);
-      -webkit-backdrop-filter: blur(8px);
-      backdrop-filter: blur(8px);
+      background: rgba(42, 20, 33, 0.08);
     }
     .zoom-btn {
       display: grid;
@@ -457,15 +470,15 @@
       border: 0;
       border-radius: 999px;
       background: none;
-      color: #f3e9d7;
+      color: #2a1421;
       font: 500 13px/1 "Inter", system-ui, sans-serif;
       font-variant-numeric: tabular-nums;
       cursor: pointer;
       transition: background-color 0.2s ease, opacity 0.2s ease;
     }
     .zoom-btn svg { width: 18px; height: 18px; }
-    .zoom-btn:hover:not(:disabled), .zoom-btn:focus-visible { background: rgba(243, 233, 215, 0.14); }
-    .zoom-btn:focus-visible { outline: 1px solid rgba(243, 233, 215, 0.6); outline-offset: 2px; }
+    .zoom-btn:hover:not(:disabled), .zoom-btn:focus-visible { background: rgba(42, 20, 33, 0.1); }
+    .zoom-btn:focus-visible { outline: 1px solid rgba(42, 20, 33, 0.6); outline-offset: 2px; }
     .zoom-btn:disabled { opacity: 0.35; cursor: default; }
     .zoom-level { min-width: 64px; }
     /* ---- Connect page: the "Say hello" form in a centred column */
@@ -513,14 +526,8 @@
     }
     .connect-links a { color: rgb(var(--fg-rgb)); font-size: 0.875rem; font-weight: 500; text-decoration: none; border-bottom: 1px solid rgba(var(--fg-rgb), 0.3); }
     .connect-links a:hover, .connect-links a:focus-visible { border-bottom-color: rgb(var(--fg-rgb)); }
-    /* the zoomed image is paper-coloured, so the close button needs a dark pill */
-    .zoomer .lightbox-close {
-      z-index: 1;
-      background: rgba(20, 10, 16, 0.62);
-      -webkit-backdrop-filter: blur(8px);
-      backdrop-filter: blur(8px);
-    }
-    .zoomer .lightbox-close:hover, .zoomer .lightbox-close:focus-visible { background: rgba(20, 10, 16, 0.82); }
+    /* the close button matches the clip lightbox; it just sits above the stage */
+    .zoomer .lightbox-close { z-index: 1; }
     @media (prefers-reduced-motion: reduce) {
       .zoom-view.is-easing { transition: none; }
     }
@@ -1058,11 +1065,8 @@
       transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.34, 1.3, 0.64, 1);
     }
     .lightbox.is-open { opacity: 1; transform: none; }
-    .lightbox::backdrop {
-      background: rgba(10, 6, 9, 0.82);
-      -webkit-backdrop-filter: blur(10px);
-      backdrop-filter: blur(10px);
-    }
+    /* the overlay is the page's own paper colour, so media sits on the page */
+    .lightbox::backdrop { background: #ece2d3; }
     .lightbox video {
       display: block;
       max-width: min(92vw, 1600px);
@@ -1081,13 +1085,13 @@
       width: 40px; height: 40px;
       border: 0;
       border-radius: 999px;
-      background: rgba(243, 233, 215, 0.12);
-      color: #f3e9d7;
+      background: rgba(42, 20, 33, 0.08);
+      color: #2a1421;
       cursor: pointer;
       transition: background-color 0.25s ease;
     }
-    .lightbox-close:hover, .lightbox-close:focus-visible { background: rgba(243, 233, 215, 0.24); }
-    .lightbox-close:focus-visible { outline: 1px solid rgba(243, 233, 215, 0.6); outline-offset: 2px; }
+    .lightbox-close:hover, .lightbox-close:focus-visible { background: rgba(42, 20, 33, 0.16); }
+    .lightbox-close:focus-visible { outline: 1px solid rgba(42, 20, 33, 0.6); outline-offset: 2px; }
     .lightbox-close svg { width: 18px; height: 18px; }
     .lightbox video { transition: opacity 0.2s ease; }
     .lightbox video.is-swapping { opacity: 0; }
@@ -1101,8 +1105,8 @@
       margin-top: -22px;
       border: 0;
       border-radius: 999px;
-      background: rgba(243, 233, 215, 0.12);
-      color: #f3e9d7;
+      background: rgba(42, 20, 33, 0.08);
+      color: #2a1421;
       cursor: pointer;
       transition: background-color 0.25s ease, transform 0.25s ease;
     }
@@ -1111,15 +1115,15 @@
     .lightbox-next { right: clamp(10px, 2.5vw, 32px); }
     .lightbox-prev:hover { transform: translateX(-2px); }
     .lightbox-next:hover { transform: translateX(2px); }
-    .lightbox-nav:hover, .lightbox-nav:focus-visible { background: rgba(243, 233, 215, 0.24); }
-    .lightbox-nav:focus-visible { outline: 1px solid rgba(243, 233, 215, 0.6); outline-offset: 2px; }
+    .lightbox-nav:hover, .lightbox-nav:focus-visible { background: rgba(42, 20, 33, 0.16); }
+    .lightbox-nav:focus-visible { outline: 1px solid rgba(42, 20, 33, 0.6); outline-offset: 2px; }
     .lightbox-nav svg { width: 20px; height: 20px; }
     .lightbox-count {
       position: fixed;
       left: 50%;
       bottom: clamp(12px, 2.5vh, 28px);
       transform: translateX(-50%);
-      color: rgba(243, 233, 215, 0.75);
+      color: rgba(42, 20, 33, 0.7);
       font-size: 13px;
       letter-spacing: 0.08em;
       font-variant-numeric: tabular-nums;
@@ -1170,8 +1174,17 @@
         <header class="page-head">
           <h2 class="page-title" id="title-about" tabindex="-1">About Carlos</h2>
         </header>
+        <!-- local: location, live clock (Pacific time) and current weather
+             (Open-Meteo, no key; filled in by script) -->
+        <dl class="local">
+          <div><dt>Location</dt><dd>SF Bay Area</dd></div>
+          <div><dt>Local time</dt><dd><time class="local-time">&mdash;</time></dd></div>
+          <div><dt>Weather</dt><dd class="local-weather">&mdash;</dd></div>
+        </dl>
         <div class="block block--plain">
-          <p>I am a digital product designer with a passion for creating experiences that keep people engaged. My strengths include user experience design, design systems, visual design, prototyping, and interactive animation.</p>
+          <p>I am a product design generalist with a passion for creating experiences that keep people engaged. My strengths include user experience design, design systems, visual design, prototyping, and interactive animation.</p>
+          <p>I currently design at AWS crafting delightful experiences for search, security, observability, &amp; governance products.</p>
+          <p>I enjoy learning new technologies that are shaping the design industry as well as skateboarding, and sometimes fishing.</p>
           <hr class="rule">
           <p>My design process makes use of the double diamond approach to solve problems.</p>
           <figure class="diagram-figure">
@@ -1181,86 +1194,39 @@
               Click to open
             </span>
           </button>
-          <img class="diagram" src="ai-double-diamond.webp" width="3200" height="2080" loading="lazy" decoding="async" alt="The AI-enhanced double diamond design process. A challenge leads through four phases to an outcome, with human review checkpoints at the start, the midpoint and the end. Inside each diamond runs an AI layer: AI synthesis across Discover and Define, AI generation across Ideate and Deliver. Discover: surveys, customer interviews, stakeholder interviews, requirements, competitive analysis, documentation; with AI: interview transcription and synthesis, survey theme clustering, automated market scans, desk research summaries. Define: define the customer, customer journey map, task analysis, identify themes, look for opportunities; with AI: AI affinity mapping, draft personas from research data, journey maps from analytics, problem statement variants. Ideate: brainstorm solutions, whiteboard, sketch and wireframe, define user stories, lo-fi mock-ups, prototype, test and validate; with AI: generative concept exploration, prompt-to-wireframe, user story drafting, rapid coded prototypes. Deliver: refine, test and validate, usability testing, iterate on user feedback, fit and finish, deliver, document; with AI: session analysis at scale, feedback clustering, accessibility audits, spec and code generation.">
+          <img class="diagram" src="ai-double-diamond-dark.webp" width="3200" height="2080" loading="lazy" decoding="async" alt="The AI-enhanced double diamond design process. A challenge leads through four phases to an outcome, with human review checkpoints at the start, the midpoint and the end. Inside each diamond runs an AI layer: AI synthesis across Discover and Define, AI generation across Ideate and Deliver. Discover: surveys, customer interviews, stakeholder interviews, requirements, competitive analysis, documentation; with AI: interview transcription and synthesis, survey theme clustering, automated market scans, desk research summaries. Define: define the customer, customer journey map, task analysis, identify themes, look for opportunities; with AI: AI affinity mapping, draft personas from research data, journey maps from analytics, problem statement variants. Ideate: brainstorm solutions, whiteboard, sketch and wireframe, define user stories, lo-fi mock-ups, prototype, test and validate; with AI: generative concept exploration, prompt-to-wireframe, user story drafting, rapid coded prototypes. Deliver: refine, test and validate, usability testing, iterate on user feedback, fit and finish, deliver, document; with AI: session analysis at scale, feedback clustering, accessibility audits, spec and code generation.">
           </figure>
 
           <hr class="rule">
           <section class="history" aria-labelledby="history-title">
-            <h3 class="section-label" id="history-title">Work history</h3>
+            <h3 class="section-label" id="history-title">Experience</h3>
             <ol class="jobs">
               <li class="job">
                 <header class="job-head">
-                  <h4 class="job-company">Amazon AWS</h4>
-                  <p class="job-role">Senior UX Designer</p>
-                  <p class="job-meta">Feb 2020 – Present · East Palo Alto, CA</p>
+                  <h4 class="job-company">Amazon Web Services</h4>
+                  <p class="job-role">Product Designer</p>
+                  <p class="job-date">Feb 2020 – Present</p>
                 </header>
-                <p>UX Designer on multiple AWS services in analytics and databases, including Amazon OpenSearch Service (formerly Elasticsearch Service) and Redshift.</p>
               </li>
 
               <li class="job">
                 <header class="job-head">
                   <h4 class="job-company">Ancestry.com</h4>
-                  <p class="job-role">Senior UX Designer / Prototyper</p>
-                  <p class="job-meta">Feb 2017 – Present · San Francisco, CA</p>
+                  <p class="job-role">Product Designer / Prototyper</p>
+                  <p class="job-date">Feb 2017 – Present</p>
                 </header>
-                <p>Lead the UX prototyping effort with flexibility to support various teams in solving problems to increase customer engagement, conversion, and delight across the Ancestry Family History and DNA web and mobile products.</p>
-                <ul>
-                  <li>Collaborate with UX team members and product managers to develop interactive and clickable prototypes that help improve the design and usability of new and existing product features.</li>
-                  <li>Help organize design sprints and rapid prototyping brainstorm sessions.</li>
-                  <li>Established and lead the motion department at Ancestry, advocating for the use of justifiable motion in our products.</li>
-                  <li>Research and prototype animations using frameworks such as Lottie for proof of concept and aiding the process of development and shipping.</li>
-                  <li>Work on the systems team to define new UI components and product design standards.</li>
-                  <li>Organize and maintain the pattern library for the UX team.</li>
-                  <li>Create internal prototypes to help socialize and test usability and accessibility of new UI standards.</li>
-                </ul>
               </li>
 
               <li class="job">
                 <header class="job-head">
                   <h4 class="job-company">StyleSeat</h4>
                   <p class="job-role">Product Designer</p>
-                  <p class="job-meta">Feb 2016 – Jan 2017 · San Francisco, CA</p>
+                  <p class="job-date">Feb 2016 – Jan 2017</p>
                 </header>
-                <p>Lead product designer on the Supply Core experience team for the StyleSeat mobile and desktop application.</p>
-                <ul>
-                  <li>Redesigned the signup flow, which led to a higher increase in conversion.</li>
-                  <li>Collaborated on user research and testing session responsibilities, including in-person and phone interviews, visiting client locations, and online surveys.</li>
-                  <li>Iterative approach to design process in order to ship out and improve upon new features through data analysis, A/B testing cells, and customer service feedback.</li>
-                  <li>Worked closely with various levels of stakeholders to help leverage our customer needs with our business goals in order to deliver the best possible solutions to help drive pro growth conversions up.</li>
-                </ul>
               </li>
             </ol>
           </section>
 
-          <hr class="rule">
-          <section class="skills" aria-labelledby="skills-title">
-            <h3 class="section-label" id="skills-title">Capabilities</h3>
-            <div class="skill-group">
-              <h4 class="skill-heading">Design</h4>
-              <ul class="tags">
-                <li>Interaction design</li>
-                <li>Visual design</li>
-                <li>User interface design</li>
-                <li>Wireframes &amp; task flows</li>
-                <li>Rapid prototyping</li>
-                <li>Responsive web design</li>
-                <li>Motion design &amp; animation</li>
-                <li>Video production &amp; compression</li>
-                <li>Apple Human Interface Guidelines</li>
-                <li>Android Material Design principles</li>
-              </ul>
-            </div>
-            <div class="skill-group">
-              <h4 class="skill-heading">Tech stack</h4>
-              <ul class="tags">
-                <li>HTML</li>
-                <li>CSS</li>
-                <li>React</li>
-                <li>SwiftUI</li>
-                <li>Lottie</li>
-              </ul>
-            </div>
-          </section>
         </div>
       </div>
     </section>
@@ -3740,6 +3706,53 @@
           send.disabled = false;
         }
       });
+    })();
+
+    // ---- About footer: live Pacific time and current San Francisco weather.
+    // Weather is from Open-Meteo (free, no key, nothing about the visitor is
+    // sent); it loads when About opens and refreshes every 15 minutes.
+    (() => {
+      const timeEl = document.querySelector('.local-time');
+      const wxEl = document.querySelector('.local-weather');
+      const about = document.getElementById('page-about');
+      if (!timeEl || !wxEl || !about) return;
+      const TZ = 'America/Los_Angeles';
+      const fmt = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit', second: '2-digit', timeZoneName: 'short' });
+      const iso = new Intl.DateTimeFormat('sv-SE', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const tick = () => {
+        const now = new Date();
+        timeEl.textContent = fmt.format(now);
+        timeEl.dateTime = iso.format(now).replace(' ', 'T');
+      };
+      tick();
+      setInterval(tick, 1000);
+
+      // WMO weather codes -> words (open-meteo.com/en/docs)
+      const WMO = { 0: 'Clear', 1: 'Mostly clear', 2: 'Partly cloudy', 3: 'Overcast', 45: 'Fog', 48: 'Fog',
+        51: 'Light drizzle', 53: 'Drizzle', 55: 'Heavy drizzle', 56: 'Freezing drizzle', 57: 'Freezing drizzle',
+        61: 'Light rain', 63: 'Rain', 65: 'Heavy rain', 66: 'Freezing rain', 67: 'Freezing rain',
+        71: 'Light snow', 73: 'Snow', 75: 'Heavy snow', 77: 'Snow grains', 80: 'Showers', 81: 'Showers',
+        82: 'Heavy showers', 85: 'Snow showers', 86: 'Snow showers', 95: 'Thunderstorm', 96: 'Thunderstorm', 99: 'Thunderstorm' };
+      const URL_WX = 'https://api.open-meteo.com/v1/forecast?latitude=37.7749&longitude=-122.4194' +
+        '&current=temperature_2m,weather_code&temperature_unit=fahrenheit&timezone=America%2FLos_Angeles';
+      let loaded = 0;
+      const load = async () => {
+        if (Date.now() - loaded < 15 * 60 * 1000) return;
+        loaded = Date.now();
+        try {
+          const res = await fetch(URL_WX);
+          const cur = (await res.json()).current;
+          const desc = WMO[cur.weather_code] || '';
+          wxEl.textContent = `${Math.round(cur.temperature_2m)}\u00b0F${desc ? ' \u00b7 ' + desc : ''}`;
+        } catch (e) {
+          loaded = 0;                     // try again next time About opens
+          wxEl.textContent = '\u2014';
+        }
+      };
+      const sync = () => { if (about.classList.contains('is-active')) load(); };
+      new MutationObserver(sync).observe(about, { attributes: true, attributeFilter: ['class'] });
+      setInterval(sync, 60 * 1000);
+      sync();
     })();
 
     window.addEventListener('hashchange', () => { route(false); viaNext = false; });
