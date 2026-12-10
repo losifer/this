@@ -500,8 +500,10 @@
       transition: border-color 0.2s ease, background-color 0.2s ease;
     }
     .field textarea { resize: vertical; min-height: 112px; line-height: 1.5; }
-    .field input:focus, .field textarea:focus { outline: none; border-color: rgb(var(--fg-rgb)); background: rgba(255, 255, 255, 0.7); }
-    .field [aria-invalid="true"] { border-color: #9c4516; }
+    .field input:hover, .field textarea:hover,
+    .field input:focus, .field textarea:focus { border-color: rgb(var(--fg-rgb)); background: rgba(255, 255, 255, 0.7); }
+    .field input:focus, .field textarea:focus { outline: none; }
+    .field input[aria-invalid="true"], .field textarea[aria-invalid="true"] { border-color: #9c4516; }
     .connect-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
     .connect-actions { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
     .connect-send {
@@ -682,7 +684,7 @@
     .project-meta dd { color: rgb(var(--fg-rgb)); }
     .project-desc { max-width: 60ch; color: rgba(var(--fg-rgb), 0.75); line-height: 1.6; }
     .project-desc + .project-desc { margin-top: 1em; }
-    .projects-lede { margin-bottom: clamp(20px, 3vh, 32px); }
+    .projects-lede, .connect-lede { margin-bottom: clamp(20px, 3vh, 32px); }
 
     /* ---- Olly intro: the Olly presentation from OUI-next (sample-pages/olly),
        on an off-tone panel with a soft radial glow. Text takes the site colours;
@@ -1032,8 +1034,24 @@
       overflow: hidden;
       transition: transform 0.4s cubic-bezier(0.34, 1.3, 0.64, 1);
     }
-    .clip video { border-radius: 12px; }
+    .clip video, .clip img { border-radius: 12px; }
     .clips--light .clip { background: #f3f2f0; }   /* light recordings (AI Search) */
+    /* light screenshots and recordings: a soft burgundy edge instead of a dark one,
+       and no near-black backing to bleed through at the rounded corners */
+    :root { --light-edge: rgba(150, 70, 100, 0.26); --light-edge-hover: rgba(150, 70, 100, 0.45); }
+    .clip.is-light { background: transparent; }
+    .clip.is-light img, .clip.is-light video { border-color: transparent; }
+    .clip.is-light::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: 1px solid var(--light-edge);
+      border-radius: inherit;
+      pointer-events: none;
+    }
+    .shot img.is-light { border-color: var(--light-edge); }
+    a.project-card.is-light { border-color: var(--light-edge); }
+    a.project-card.is-light:hover, a.project-card.is-light:focus-visible { border-color: var(--light-edge-hover); }
     /* the screen recordings carry a thin dark edge: scale just past it */
     .clips--light .clip video { transform: scale(1.015); }
     .clip:hover, .clip:focus-visible { transform: translateY(-3px); }
@@ -1070,7 +1088,7 @@
     .lightbox.is-open { opacity: 1; transform: none; }
     /* the overlay is the page's own paper colour, so media sits on the page */
     .lightbox::backdrop { background: #ece2d3; }
-    .lightbox video {
+    .lightbox video, .lightbox-img {
       display: block;
       max-width: min(92vw, 1600px);
       max-height: 90vh;
@@ -1096,8 +1114,9 @@
     .lightbox-close:hover, .lightbox-close:focus-visible { background: rgba(42, 20, 33, 0.16); }
     .lightbox-close:focus-visible { outline: 1px solid rgba(42, 20, 33, 0.6); outline-offset: 2px; }
     .lightbox-close svg { width: 18px; height: 18px; }
-    .lightbox video { transition: opacity 0.2s ease; }
-    .lightbox video.is-swapping { opacity: 0; }
+    .lightbox video, .lightbox-img { transition: opacity 0.2s ease; }
+    .lightbox video.is-swapping, .lightbox-img.is-swapping { opacity: 0; }
+    .lightbox video[hidden], .lightbox-img[hidden] { display: none; }
     /* carousel through the clips in the same group */
     .lightbox-nav {
       position: fixed;
@@ -1134,11 +1153,16 @@
     .lightbox-count[hidden] { display: none; }
     @media (prefers-reduced-motion: reduce) {
       .lightbox { transition: none; transform: none; }
-      .lightbox video, .lightbox-nav { transition: none; }
+      .lightbox video, .lightbox-img, .lightbox-nav { transition: none; }
     }
     /* a section within a project: rule, secondary title, description, then a grid */
-    .project-rule { margin: clamp(48px, 9vh, 96px) 0 clamp(28px, 5vh, 48px); }
     .project-subtitle { margin-bottom: 12px; }
+    .project-sub .shots { margin-top: clamp(24px, 4vh, 40px); }
+    /* dark and light versions side by side, one step per row, labelled once above */
+    .shot-grid--pairs { align-items: start; }
+    .shot-grid--pairs .shot-subtitle { font-size: clamp(1.25rem, 2.2vw, 1.625rem); margin: 0; }
+    @media (max-width: 640px) { .shot-grid--pairs .pair-head { display: none; } }
+    .shots .shot-subtitle { font-size: clamp(1.25rem, 2.2vw, 1.625rem); margin: clamp(16px, 3vh, 32px) 0 clamp(12px, 2vh, 16px); }
     .shot-grid {
       list-style: none;
       display: grid;
@@ -1147,6 +1171,7 @@
       margin-top: clamp(24px, 4vh, 40px);
     }
     .shots .shot-grid { margin-top: 0; gap: 24px; }
+    .shots + .shot-grid { margin-top: 24px; }   /* a grid continuing straight on from a clip */
     @media (max-width: 640px) { .shot-grid { grid-template-columns: 1fr; } }
     .shot figcaption {
       margin-top: 12px;
@@ -1261,7 +1286,7 @@
         <ul class="project-grid">
           <li>
             <a class="project-card" href="#projects/opensearch-agentic">
-              <div class="project-thumb"><img src="projects/opensearch-agentic/thumb.webp?v=3" alt="" width="1200" height="833" loading="lazy" decoding="async"></div>
+              <div class="project-thumb"><img src="projects/opensearch-agentic/thumb.webp?v=4" alt="" width="1200" height="881" loading="lazy" decoding="async"></div>
               <div class="project-card-body">
                 <h3 class="project-card-title">OpenSearch Agentic</h3>
               </div>
@@ -1276,7 +1301,7 @@
             </a>
           </li>
           <li>
-            <a class="project-card" href="#projects/ai-search">
+            <a class="project-card is-light" href="#projects/ai-search">
               <div class="project-thumb"><img src="projects/ai-search/thumb.webp?v=1" alt="" width="1200" height="720" loading="lazy" decoding="async"></div>
               <div class="project-card-body">
                 <h3 class="project-card-title">AI Search</h3>
@@ -1324,50 +1349,97 @@
             <figure class="shot">
               <ul class="clips clips--stack">
               <li>
-                <button class="clip" type="button" data-full="projects/opensearch-agentic/videos/1.mp4?v=1" aria-label="Expand clip: The assistant’s particle logo animation">
-                  <video class="project-video" src="projects/opensearch-agentic/videos/1-small.mp4?v=1" poster="projects/opensearch-agentic/videos/1.jpg?v=1" width="800" height="554" muted playsinline preload="none" aria-hidden="true"></video>
+                <button class="clip" type="button" data-full="projects/opensearch-agentic/videos/insight.mp4?v=2" aria-label="Expand clip: Home screen splash animation revealing the day’s insights">
+                  <video class="project-video" src="projects/opensearch-agentic/videos/insight-small.mp4?v=2" poster="projects/opensearch-agentic/videos/insight.jpg?v=2" width="1280" height="810" muted playsinline preload="none" aria-hidden="true"></video>
                   <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
                 </button>
               </li>
               </ul>
-              <figcaption>Caption placeholder for the particle logo clip.</figcaption>
+            </figure>
+          </li>
+          <li>
+            <figure class="shot">
+              <ul class="clips clips--stack">
+              <li>
+                <button class="clip" type="button" data-full="projects/opensearch-agentic/videos/page.mp4?v=2" aria-label="Expand clip: Opening the Open a page tab to start a classic workflow">
+                  <video class="project-video" src="projects/opensearch-agentic/videos/page-small.mp4?v=2" poster="projects/opensearch-agentic/videos/page.jpg?v=2" width="1280" height="810" muted playsinline preload="none" aria-hidden="true"></video>
+                  <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
+                </button>
+              </li>
+              </ul>
+            </figure>
+          </li>
+          <li>
+            <figure class="shot">
+              <ul class="clips clips--stack">
+              <li>
+                <button class="clip" type="button" data-full="projects/opensearch-agentic/videos/widgets.mp4?v=2" aria-label="Expand clip: Home screen Overview widgets for services, alerts and dashboards">
+                  <video class="project-video" src="projects/opensearch-agentic/videos/widgets-small.mp4?v=2" poster="projects/opensearch-agentic/videos/widgets.jpg?v=2" width="1280" height="810" muted playsinline preload="none" aria-hidden="true"></video>
+                  <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
+                </button>
+              </li>
+              </ul>
+            </figure>
+          </li>
+          <li>
+            <figure class="shot">
+              <ul class="clips clips--stack">
+              <li>
+                <button class="clip" type="button" data-full="projects/opensearch-agentic/videos/session.mp4?v=1" aria-label="Expand clip: A session where Olly investigates an issue in chat while opening pages alongside">
+                  <video class="project-video" src="projects/opensearch-agentic/videos/session-small.mp4?v=1" poster="projects/opensearch-agentic/videos/session.jpg?v=1" width="1280" height="810" muted playsinline preload="none" aria-hidden="true"></video>
+                  <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
+                </button>
+              </li>
+              </ul>
             </figure>
           </li>
           <li>
             <figure class="shot">
               <ul class="clips clips--two">
               <li>
-                <button class="clip" type="button" data-full="projects/opensearch-agentic/videos/2.mp4?v=1" aria-label="Expand clip 1: Home screen with a flowing wave background">
-                  <video class="project-video" src="projects/opensearch-agentic/videos/2-small.mp4?v=1" poster="projects/opensearch-agentic/videos/2.jpg?v=1" width="800" height="554" muted playsinline preload="none" aria-hidden="true"></video>
+                <button class="clip" type="button" data-full="projects/opensearch-agentic/session-1.webp?v=1" aria-label="Expand image: Olly traces payments-db timeouts to connection pool exhaustion, beside a trace analysis page with a waterfall and timeline">
+                  <img src="projects/opensearch-agentic/session-1.webp?v=1" alt="" width="2000" height="1283" loading="lazy" decoding="async">
                   <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
                 </button>
               </li>
               <li>
-                <button class="clip" type="button" data-full="projects/opensearch-agentic/videos/3.mp4?v=1" aria-label="Expand clip 2: Home screen with a rolling dune background">
-                  <video class="project-video" src="projects/opensearch-agentic/videos/3-small.mp4?v=1" poster="projects/opensearch-agentic/videos/3.jpg?v=1" width="800" height="554" muted playsinline preload="none" aria-hidden="true"></video>
+                <button class="clip" type="button" data-full="projects/opensearch-agentic/session-2.webp?v=1" aria-label="Expand image: Olly prepares a connection pool fix script and summary, beside a P95 latency alert page">
+                  <img src="projects/opensearch-agentic/session-2.webp?v=1" alt="" width="2000" height="1283" loading="lazy" decoding="async">
                   <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
                 </button>
               </li>
               </ul>
-              <figcaption>Caption placeholder for the clips.</figcaption>
             </figure>
           </li>
           <li>
+            <h4 class="project-subtitle shot-subtitle">Light mode</h4>
             <figure class="shot">
-              <img src="projects/opensearch-agentic/2.webp?v=3" alt="Agentic home screen with the assistant character and an Ask AI prompt beside an Open a tab panel" width="2000" height="1388" loading="lazy" decoding="async">
-              <figcaption>Caption placeholder for screenshot 2.</figcaption>
-            </figure>
-          </li>
-          <li>
-            <figure class="shot">
-              <img src="projects/opensearch-agentic/3.webp?v=3" alt="DNS timeout logs query with one log document expanded, and the Ask Olly bar at the bottom" width="2000" height="1388" loading="lazy" decoding="async">
-              <figcaption>Caption placeholder for screenshot 3.</figcaption>
-            </figure>
-          </li>
-          <li>
-            <figure class="shot">
-              <img src="projects/opensearch-agentic/5.webp?v=3" alt="Chat suggesting a connection pool fix next to a payments-db trace analysis with a trace waterfall and exhaustion timeline" width="2000" height="1388" loading="lazy" decoding="async">
-              <figcaption>Caption placeholder for screenshot 4.</figcaption>
+              <ul class="clips clips--two">
+              <li>
+                <button class="clip is-light" type="button" data-full="projects/opensearch-agentic/home-lite.webp?v=1" aria-label="Expand image: The light mode home screen with Olly’s prompt beside Overview widgets">
+                  <img src="projects/opensearch-agentic/home-lite.webp?v=1" alt="" width="2000" height="1283" loading="lazy" decoding="async">
+                  <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
+                </button>
+              </li>
+              <li>
+                <button class="clip is-light" type="button" data-full="projects/opensearch-agentic/empty-lite.webp?v=1" aria-label="Expand image: A new light mode session with Olly’s suggested prompts beside an error rate spike page">
+                  <img src="projects/opensearch-agentic/empty-lite.webp?v=1" alt="" width="2000" height="1283" loading="lazy" decoding="async">
+                  <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
+                </button>
+              </li>
+              <li>
+                <button class="clip is-light" type="button" data-full="projects/opensearch-agentic/session-lite-1.webp?v=1" aria-label="Expand image: A new light mode session where Olly summarises anomalies found in service logs">
+                  <img src="projects/opensearch-agentic/session-lite-1.webp?v=1" alt="" width="2000" height="1283" loading="lazy" decoding="async">
+                  <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
+                </button>
+              </li>
+              <li>
+                <button class="clip is-light" type="button" data-full="projects/opensearch-agentic/session-lite-2.webp?v=1" aria-label="Expand image: A light mode session with Olly's summary beside a page of payment service timeout logs">
+                  <img src="projects/opensearch-agentic/session-lite-2.webp?v=1" alt="" width="2000" height="1283" loading="lazy" decoding="async">
+                  <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
+                </button>
+              </li>
+              </ul>
             </figure>
           </li>
         </ol>
@@ -1376,29 +1448,85 @@
         <section class="project-sub" aria-labelledby="title-sub-onboarding">
           <h3 class="project-subtitle" id="title-sub-onboarding">Onboarding</h3>
           <p class="project-desc">Description placeholder. A short paragraph on the onboarding flow: who it&rsquo;s for, how Olly guides set-up and what it changed.</p>
-          <ul class="shot-grid">
+          <ol class="shots">
             <li>
               <figure class="shot">
-                <img src="projects/opensearch-agentic/6.webp?v=1" alt="Step 1 of 3, Set up data sources: Olly asks what to observe and offers three options, beside a Getting Started panel" width="2000" height="1388" loading="lazy" decoding="async">
-                <figcaption>Caption placeholder for onboarding screenshot 1.</figcaption>
+                <ul class="clips clips--stack">
+                <li>
+                  <button class="clip" type="button" data-full="projects/opensearch-agentic/videos/onboard.mp4?v=1" aria-label="Expand clip: Onboarding from the Welcome to OpenSearch screen through Olly-guided data source set-up">
+                    <video class="project-video" src="projects/opensearch-agentic/videos/onboard-small.mp4?v=1" poster="projects/opensearch-agentic/videos/onboard.jpg?v=1" width="1280" height="810" muted playsinline preload="none" aria-hidden="true"></video>
+                    <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
+                  </button>
+                </li>
+                </ul>
+              </figure>
+            </li>
+          </ol>
+          <ul class="shot-grid shot-grid--pairs clips">
+            <li class="pair-head" aria-hidden="true"><h4 class="project-subtitle shot-subtitle">Dark mode</h4></li>
+            <li class="pair-head" aria-hidden="true"><h4 class="project-subtitle shot-subtitle">Light mode</h4></li>
+            <li>
+              <figure class="shot">
+                <button class="clip" type="button" data-full="projects/opensearch-agentic/onboard-dark-1.webp?v=1" aria-label="Expand image: Step 1 of 3, Set up data sources: Olly asks what to observe and offers three options, beside a Getting Started panel">
+                  <img src="projects/opensearch-agentic/onboard-dark-1.webp?v=1" alt="" width="2000" height="1283" loading="lazy" decoding="async">
+                  <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
+                </button>
               </figure>
             </li>
             <li>
               <figure class="shot">
-                <img src="projects/opensearch-agentic/7.webp?v=1" alt="Olly asks which environment the data comes from, next to cards for OpenTelemetry, EKS, Kubernetes and Other" width="2000" height="1388" loading="lazy" decoding="async">
-                <figcaption>Caption placeholder for onboarding screenshot 2.</figcaption>
+                <button class="clip is-light" type="button" data-full="projects/opensearch-agentic/onboard-lite-1.webp?v=1" aria-label="Expand image: Light mode step 1 of 3, Set up data sources, with Olly’s options beside the Getting Started panel">
+                  <img src="projects/opensearch-agentic/onboard-lite-1.webp?v=1" alt="" width="2000" height="1283" loading="lazy" decoding="async">
+                  <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
+                </button>
               </figure>
             </li>
             <li>
               <figure class="shot">
-                <img src="projects/opensearch-agentic/8.webp?v=1" alt="Step 2 of 3, Review and confirm: a configuration summary of 14 services on EKS stored in an OpenSearch Serverless collection" width="2000" height="1388" loading="lazy" decoding="async">
-                <figcaption>Caption placeholder for onboarding screenshot 3.</figcaption>
+                <button class="clip" type="button" data-full="projects/opensearch-agentic/onboard-dark-2.webp?v=1" aria-label="Expand image: Olly asks which environment the data comes from, next to cards for OpenTelemetry, EKS, Kubernetes and Other">
+                  <img src="projects/opensearch-agentic/onboard-dark-2.webp?v=1" alt="" width="2000" height="1283" loading="lazy" decoding="async">
+                  <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
+                </button>
               </figure>
             </li>
             <li>
               <figure class="shot">
-                <img src="projects/opensearch-agentic/9.webp?v=1" alt="Step 3 of 3, Collecting your data: live counts and sparklines for logs, metrics and traces with a healthy status bar" width="2000" height="1388" loading="lazy" decoding="async">
-                <figcaption>Caption placeholder for onboarding screenshot 4.</figcaption>
+                <button class="clip is-light" type="button" data-full="projects/opensearch-agentic/onboard-lite-2.webp?v=1" aria-label="Expand image: Light mode: Olly asks which environment the data comes from, beside environment cards">
+                  <img src="projects/opensearch-agentic/onboard-lite-2.webp?v=1" alt="" width="2000" height="1283" loading="lazy" decoding="async">
+                  <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
+                </button>
+              </figure>
+            </li>
+            <li>
+              <figure class="shot">
+                <button class="clip" type="button" data-full="projects/opensearch-agentic/onboard-dark-3.webp?v=1" aria-label="Expand image: Step 2 of 3, Review and confirm: a configuration summary of 14 services on EKS stored in an OpenSearch Serverless collection">
+                  <img src="projects/opensearch-agentic/onboard-dark-3.webp?v=1" alt="" width="2000" height="1283" loading="lazy" decoding="async">
+                  <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
+                </button>
+              </figure>
+            </li>
+            <li>
+              <figure class="shot">
+                <button class="clip is-light" type="button" data-full="projects/opensearch-agentic/onboard-lite-3.webp?v=1" aria-label="Expand image: Light mode step 2 of 3, Review and confirm, with the configuration summary">
+                  <img src="projects/opensearch-agentic/onboard-lite-3.webp?v=1" alt="" width="2000" height="1283" loading="lazy" decoding="async">
+                  <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
+                </button>
+              </figure>
+            </li>
+            <li>
+              <figure class="shot">
+                <button class="clip" type="button" data-full="projects/opensearch-agentic/onboard-dark-4.webp?v=1" aria-label="Expand image: Step 3 of 3, Collecting your data: live counts and sparklines for logs, metrics and traces with a healthy status bar">
+                  <img src="projects/opensearch-agentic/onboard-dark-4.webp?v=1" alt="" width="2000" height="1283" loading="lazy" decoding="async">
+                  <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
+                </button>
+              </figure>
+            </li>
+            <li>
+              <figure class="shot">
+                <button class="clip is-light" type="button" data-full="projects/opensearch-agentic/onboard-lite-4.webp?v=1" aria-label="Expand image: Light mode step 3 of 3, Collecting your data, with live counts and sparklines">
+                  <img src="projects/opensearch-agentic/onboard-lite-4.webp?v=1" alt="" width="2000" height="1283" loading="lazy" decoding="async">
+                  <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
+                </button>
               </figure>
             </li>
           </ul>
@@ -1663,13 +1791,13 @@
             <figure class="shot">
               <ul class="clips clips--stack clips--light">
               <li>
-                <button class="clip" type="button" data-full="projects/ai-search/videos/1.mp4?v=1" aria-label="Expand clip 1: the 3D scene morphs between a forest, a city, a warehouse and more as example prompts cycle">
+                <button class="clip is-light" type="button" data-full="projects/ai-search/videos/1.mp4?v=1" aria-label="Expand clip 1: the 3D scene morphs between a forest, a city, a warehouse and more as example prompts cycle">
                   <video class="project-video" src="projects/ai-search/videos/1-small.mp4?v=2" poster="projects/ai-search/videos/1.jpg?v=1" width="1280" height="732" muted playsinline preload="none" aria-hidden="true"></video>
                   <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
                 </button>
               </li>
               <li>
-                <button class="clip" type="button" data-full="projects/ai-search/videos/2.mp4?v=1" aria-label="Expand clip 2: a prompt is submitted and AI Search starts understanding the request">
+                <button class="clip is-light" type="button" data-full="projects/ai-search/videos/2.mp4?v=1" aria-label="Expand clip 2: a prompt is submitted and AI Search starts understanding the request">
                   <video class="project-video" src="projects/ai-search/videos/2-small.mp4?v=2" poster="projects/ai-search/videos/2.jpg?v=1" width="1280" height="732" muted playsinline preload="none" aria-hidden="true"></video>
                   <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
                 </button>
@@ -1682,25 +1810,25 @@
             <ul class="shot-grid">
               <li>
                 <figure class="shot">
-                  <img src="projects/ai-search/1.webp?v=1" alt="AI Search landing page: &quot;Empower customers with AI Search&quot; above a prompt to describe the search experience, over a wireframe 3D landscape of mountains and trees" width="2000" height="1199" loading="lazy" decoding="async">
+                  <img class="is-light" src="projects/ai-search/1.webp?v=1" alt="AI Search landing page: &quot;Empower customers with AI Search&quot; above a prompt to describe the search experience, over a wireframe 3D landscape of mountains and trees" width="2000" height="1199" loading="lazy" decoding="async">
                   <figcaption>Caption placeholder for screenshot 1.</figcaption>
                 </figure>
               </li>
               <li>
                 <figure class="shot">
-                  <img src="projects/ai-search/3.webp?v=1" alt="Prompt for a store locator within my current location, over a wireframe 3D city street" width="2000" height="1199" loading="lazy" decoding="async">
+                  <img class="is-light" src="projects/ai-search/3.webp?v=1" alt="Prompt for a store locator within my current location, over a wireframe 3D city street" width="2000" height="1199" loading="lazy" decoding="async">
                   <figcaption>Caption placeholder for screenshot 2.</figcaption>
                 </figure>
               </li>
               <li>
                 <figure class="shot">
-                  <img src="projects/ai-search/4.webp?v=1" alt="Prompt for tracking exact available inventory, over a wireframe 3D warehouse of shelves" width="2000" height="1199" loading="lazy" decoding="async">
+                  <img class="is-light" src="projects/ai-search/4.webp?v=1" alt="Prompt for tracking exact available inventory, over a wireframe 3D warehouse of shelves" width="2000" height="1199" loading="lazy" decoding="async">
                   <figcaption>Caption placeholder for screenshot 3.</figcaption>
                 </figure>
               </li>
               <li>
                 <figure class="shot">
-                  <img src="projects/ai-search/5.webp?v=1" alt="Prompt for finding specialty stores in a vast marketplace, over a wireframe 3D market hall" width="2000" height="1199" loading="lazy" decoding="async">
+                  <img class="is-light" src="projects/ai-search/5.webp?v=1" alt="Prompt for finding specialty stores in a vast marketplace, over a wireframe 3D market hall" width="2000" height="1199" loading="lazy" decoding="async">
                   <figcaption>Caption placeholder for screenshot 4.</figcaption>
                 </figure>
               </li>
@@ -1756,7 +1884,7 @@
           </li>
           <li>
             <figure class="shot">
-              <img src="projects/oui-builder/3.webp?v=1" alt="The same Discover Logs page and chat in the light theme" width="2000" height="1345" loading="lazy" decoding="async">
+              <img class="is-light" src="projects/oui-builder/3.webp?v=1" alt="The same Discover Logs page and chat in the light theme" width="2000" height="1345" loading="lazy" decoding="async">
               <figcaption>Caption placeholder for screenshot 4.</figcaption>
             </figure>
           </li>
@@ -1782,6 +1910,7 @@
         <header class="page-head">
           <h2 class="page-title" id="title-connect" tabindex="-1">Say hello</h2>
         </header>
+        <p class="project-desc connect-lede">Got an opportunity? Let&rsquo;s connect and build something fantastic!</p>
           <form class="connect-form" novalidate>
             <label class="field">
               <span>Name</span>
@@ -1816,6 +1945,7 @@
   <!-- lightbox for project clips (filled in from the clip's data-full) -->
   <dialog class="lightbox" aria-label="Expanded clip">
     <video muted playsinline loop></video>
+    <img class="lightbox-img" alt="" hidden>
     <button class="lightbox-nav lightbox-prev" type="button" aria-label="Previous clip" hidden>
       <!-- Phosphor Icons (Light): caret-left — MIT -->
       <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M164.24,203.76a6,6,0,1,1-8.48,8.48l-80-80a6,6,0,0,1,0-8.48l80-80a6,6,0,0,1,8.48,8.48L88.49,128Z"/></svg>
@@ -3082,14 +3212,25 @@
     (() => {
       const box = document.querySelector('.lightbox');
       const vid = box.querySelector('video');
+      const pic = box.querySelector('.lightbox-img');
       const prev = box.querySelector('.lightbox-prev');
       const next = box.querySelector('.lightbox-next');
       const count = box.querySelector('.lightbox-count');
       let opener = null, group = [], idx = 0, swapTimer = 0;
+      // a clip button holds either a <video> (plays looping) or an <img> (shown still)
       function load(btn) {
+        const label = btn.getAttribute('aria-label').replace(/^Expand (clip|image)\b:? ?/, '');
+        const still = !btn.querySelector('video');
+        vid.hidden = still; pic.hidden = !still;
+        if (still) {
+          vid.pause(); vid.removeAttribute('src');
+          pic.src = btn.dataset.full; pic.alt = label;
+          return;
+        }
+        pic.removeAttribute('src');
         vid.poster = btn.querySelector('video').poster;
         vid.src = btn.dataset.full;
-        vid.setAttribute('aria-label', btn.getAttribute('aria-label').replace(/^Expand /, ''));
+        vid.setAttribute('aria-label', label);
         if (!reduceMotion) vid.play().catch(() => {});
       }
       function step(d) {
@@ -3099,10 +3240,10 @@
         count.textContent = `${idx + 1} / ${group.length}`;
         clearTimeout(swapTimer);
         if (reduceMotion) { load(opener); return; }
-        vid.classList.add('is-swapping');
+        vid.classList.add('is-swapping'); pic.classList.add('is-swapping');
         swapTimer = setTimeout(() => {
           load(opener);
-          vid.classList.remove('is-swapping');
+          vid.classList.remove('is-swapping'); pic.classList.remove('is-swapping');
         }, 200);
       }
       prev.addEventListener('click', () => step(-1));
@@ -3126,6 +3267,7 @@
           vid.pause();
           vid.removeAttribute('src');
           vid.load();
+          pic.removeAttribute('src');
         }, reduceMotion ? 0 : 250);
       }
       document.querySelectorAll('.clip').forEach(btn => btn.addEventListener('click', () => {
@@ -3136,7 +3278,7 @@
         const multi = group.length > 1;
         prev.hidden = next.hidden = count.hidden = !multi;
         count.textContent = `${idx + 1} / ${group.length}`;
-        vid.classList.remove('is-swapping');
+        vid.classList.remove('is-swapping'); pic.classList.remove('is-swapping');
         vid.controls = reduceMotion;
         load(btn);
         box.showModal();
@@ -3775,6 +3917,35 @@
       new MutationObserver(sync).observe(about, { attributes: true, attributeFilter: ['class'] });
       setInterval(sync, 60 * 1000);
       sync();
+    })();
+
+    // ---- keyboard on project pages: → next project, ← back to all projects.
+    // Skipped while typing, while a dialog (lightbox / zoom viewer) is open,
+    // or with modifiers.
+    (() => {
+      const projectPages = [...document.querySelectorAll('.page--project')];
+      if (!projectPages.length) return;
+      const nextOf = new Map();
+      projectPages.forEach(p => {
+        const a = p.querySelector('.next-link');
+        if (a) nextOf.set(p.dataset.page, a);
+      });
+      document.addEventListener('keydown', e => {
+        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+        if (document.querySelector('dialog[open]')) return;
+        const t = e.target;
+        if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        const here = location.hash.slice(1);
+        const page = projectPages.find(p => p.dataset.page === here);
+        if (!page || !page.classList.contains('is-active')) return;
+        if (e.key === 'ArrowRight' && nextOf.has(here)) {
+          e.preventDefault();
+          nextOf.get(here).click();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          location.hash = '#projects';
+        }
+      });
     })();
 
     window.addEventListener('hashchange', () => { route(false); viaNext = false; });
