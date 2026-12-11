@@ -248,9 +248,9 @@
       mask-composite: intersect, intersect;
     }
     .page.is-shown .portrait img { opacity: 1; }
-    /* About: portrait hidden for now; content in a centered 600px column */
+    /* About: portrait hidden for now; content in the same centered 960px column as Projects */
     #page-about .portrait { display: none; }
-    #page-about .page-inner { max-width: 600px; margin: 0 auto; }
+    #page-about .page-inner { margin: 0 auto; }
     .portrait img { filter: url(#portrait-warp); }
     @media (max-width: 720px) {
       .portrait img { height: 72%; }
@@ -322,7 +322,7 @@
       line-height: 1.6;
     }
     .block--plain { background: none; border: 0; border-radius: 0; padding: 0; }
-    .block p { max-width: 60ch; }
+    .block p { max-width: none; }
     .block > p + p { margin-top: 1em; }
     .rule {
       border: 0;
@@ -701,7 +701,7 @@
       margin-bottom: 4px;
     }
     .project-meta dd { color: rgb(var(--fg-rgb)); }
-    .project-desc { max-width: 60ch; color: rgba(var(--fg-rgb), 0.75); line-height: 1.6; }
+    .project-desc { color: rgba(var(--fg-rgb), 0.75); line-height: 1.6; }
     .project-desc + .project-desc { margin-top: 1em; }
     .projects-lede, .connect-lede { margin-bottom: clamp(20px, 3vh, 32px); }
 
@@ -1195,13 +1195,12 @@
     /* text blocks between images (edit mode adds these) */
     .page-inner > .shot-subtitle, .project-sub > .shot-subtitle { font-size: clamp(1.25rem, 2.2vw, 1.625rem); margin-bottom: 12px; }
     .project-desc.is-bold { font-weight: 600; color: rgba(var(--fg-rgb), 0.9); }
-    .project-caption { max-width: 60ch; font-size: 0.875rem; line-height: 1.5; color: rgba(var(--fg-rgb), 0.6); }
+    .project-caption { font-size: 0.875rem; line-height: 1.5; color: rgba(var(--fg-rgb), 0.6); }
     :is(.shots, .shot-grid) + :is(.project-subtitle, .project-desc) { margin-top: clamp(32px, 6vh, 56px); }
     :is(.shots, .shot-grid) + .project-caption { margin-top: 12px; }
     .project-caption + :is(.project-subtitle, .project-desc) { margin-top: clamp(32px, 6vh, 56px); }
     .shot figcaption {
       margin-top: 12px;
-      max-width: 60ch;
       font-size: 0.875rem;
       line-height: 1.5;
       color: rgba(var(--fg-rgb), 0.6);
@@ -1372,9 +1371,9 @@
         </header>
         <dl class="project-meta">
           <div><dt>Date</dt><dd>March – September 2026</dd></div>
-          <div><dt>Role</dt><dd>Visual &amp; Motion Design</dd></div>
+          <div><dt>Role</dt><dd>UX, Visual, &amp; Motion Design</dd></div>
         </dl>
-        <p class="project-desc">A complete redesign of OpenSearch Dashboards into an agentic workspace. We expanded AI assist to the Olly agent for helping users through their investigations while still letting them drive physical tasks when needed.</p>
+        <p class="project-desc">A complete redesign of OpenSearch Dashboards into an agentic workspace. The previous AI assist was expanded to the Olly agent for helping users through their investigations while still letting them drive physical tasks when needed.</p>
         <p class="project-desc">This is currently released under an experimental flag to limited test users in September 2026.</p>
         <ol class="shots">
           <li>
@@ -1865,36 +1864,38 @@
                 </button>
               </li>
               </ul>
-              <figcaption>Caption placeholder for the clips.</figcaption>
+              <figcaption>Voice activated prompting.</figcaption>
             </figure>
           </li>
           <li>
-            <ul class="shot-grid">
+            <figure class="shot">
+              <ul class="clips clips--two">
               <li>
-                <figure class="shot">
-                  <img class="is-light" src="projects/ai-search/1.webp?v=1" alt="AI Search landing page: &quot;Empower customers with AI Search&quot; above a prompt to describe the search experience, over a wireframe 3D landscape of mountains and trees" width="2000" height="1199" loading="lazy" decoding="async">
-                  <figcaption>Caption placeholder for screenshot 1.</figcaption>
-                </figure>
+                <button class="clip is-light" type="button" data-full="projects/ai-search/1.webp?v=1" aria-label="Expand image: AI Search landing page: &quot;Empower customers with AI Search&quot; above a prompt to describe the search experience, over a wireframe 3D landscape of mountains and trees">
+                  <img src="projects/ai-search/1.webp?v=1" alt="" width="2000" height="1199" loading="lazy" decoding="async">
+                  <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
+                </button>
               </li>
               <li>
-                <figure class="shot">
-                  <img class="is-light" src="projects/ai-search/3.webp?v=1" alt="Prompt for a store locator within my current location, over a wireframe 3D city street" width="2000" height="1199" loading="lazy" decoding="async">
-                  <figcaption>Caption placeholder for screenshot 2.</figcaption>
-                </figure>
+                <button class="clip is-light" type="button" data-full="projects/ai-search/3.webp?v=1" aria-label="Expand image: Prompt for a store locator within my current location, over a wireframe 3D city street">
+                  <img src="projects/ai-search/3.webp?v=1" alt="" width="2000" height="1199" loading="lazy" decoding="async">
+                  <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
+                </button>
               </li>
               <li>
-                <figure class="shot">
-                  <img class="is-light" src="projects/ai-search/4.webp?v=1" alt="Prompt for tracking exact available inventory, over a wireframe 3D warehouse of shelves" width="2000" height="1199" loading="lazy" decoding="async">
-                  <figcaption>Caption placeholder for screenshot 3.</figcaption>
-                </figure>
+                <button class="clip is-light" type="button" data-full="projects/ai-search/4.webp?v=1" aria-label="Expand image: Prompt for tracking exact available inventory, over a wireframe 3D warehouse of shelves">
+                  <img src="projects/ai-search/4.webp?v=1" alt="" width="2000" height="1199" loading="lazy" decoding="async">
+                  <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
+                </button>
               </li>
               <li>
-                <figure class="shot">
-                  <img class="is-light" src="projects/ai-search/5.webp?v=1" alt="Prompt for finding specialty stores in a vast marketplace, over a wireframe 3D market hall" width="2000" height="1199" loading="lazy" decoding="async">
-                  <figcaption>Caption placeholder for screenshot 4.</figcaption>
-                </figure>
+                <button class="clip is-light" type="button" data-full="projects/ai-search/5.webp?v=1" aria-label="Expand image: Prompt for finding specialty stores in a vast marketplace, over a wireframe 3D market hall">
+                  <img src="projects/ai-search/5.webp?v=1" alt="" width="2000" height="1199" loading="lazy" decoding="async">
+                  <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
+                </button>
               </li>
-            </ul>
+              </ul>
+            </figure>
           </li>
         </ol>
         <nav class="project-nav project-nav--bottom" aria-label="More projects">
