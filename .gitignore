@@ -2,3 +2,7 @@
 # raw recordings and image originals: the site serves the .mp4 / .webp / .jpg exports
 projects/**/*.mov
 projects/**/*.png
+# temp files macOS leaves beside fresh video encodes
+*.sb-*
+# python bytecode from the dev tools
+__pycache__/

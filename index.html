@@ -184,6 +184,17 @@
       visibility: hidden;
       transition: opacity 0.5s ease, visibility 0s linear 0.5s;
     }
+    /* end of every page */
+    .page-footer {
+      position: relative;
+      z-index: 1;
+      margin-top: clamp(64px, 12vh, 120px);
+      text-align: center;
+      font-size: 0.8125rem;
+      color: rgba(var(--fg-rgb), 0.5);
+    }
+    /* keep the projects grid fitting on one screen where it used to */
+    #page-projects .page-footer { margin-top: clamp(24px, 4vh, 40px); }
     .page.is-active {
       opacity: 1;
       visibility: visible;
@@ -585,6 +596,8 @@
     #page-projects .page-inner, .page--project .page-inner { margin: 0 auto; }
     /* slim bottom edge so the grid only scrolls when the screen is too short */
     #page-projects { --edge-bottom: clamp(40px, 6vh, 64px); }
+    /* the footer now ends each page, so the extra bottom space can go */
+    #page-about, #page-connect, .page--project { --edge-bottom: clamp(28px, 5vh, 48px); }
     .project-grid {
       list-style: none;
       display: grid;
@@ -650,6 +663,12 @@
       align-items: center;
       gap: 16px;
       margin-bottom: clamp(16px, 3vh, 28px);
+    }
+    /* the same links again at the end of each project */
+    .project-nav--bottom {
+      margin: clamp(48px, 9vh, 96px) 0 0;
+      padding-top: clamp(20px, 3vh, 28px);
+      border-top: 1px solid rgba(var(--fg-rgb), 0.15);
     }
     .back-link, .next-link {
       display: inline-flex;
@@ -1171,8 +1190,15 @@
       margin-top: clamp(24px, 4vh, 40px);
     }
     .shots .shot-grid { margin-top: 0; gap: 24px; }
-    .shots + .shot-grid { margin-top: 24px; }   /* a grid continuing straight on from a clip */
+    .shots + .shot-grid, .shots + .shots { margin-top: 24px; }   /* a grid continuing straight on from a clip */
     @media (max-width: 640px) { .shot-grid { grid-template-columns: 1fr; } }
+    /* text blocks between images (edit mode adds these) */
+    .page-inner > .shot-subtitle, .project-sub > .shot-subtitle { font-size: clamp(1.25rem, 2.2vw, 1.625rem); margin-bottom: 12px; }
+    .project-desc.is-bold { font-weight: 600; color: rgba(var(--fg-rgb), 0.9); }
+    .project-caption { max-width: 60ch; font-size: 0.875rem; line-height: 1.5; color: rgba(var(--fg-rgb), 0.6); }
+    :is(.shots, .shot-grid) + :is(.project-subtitle, .project-desc) { margin-top: clamp(32px, 6vh, 56px); }
+    :is(.shots, .shot-grid) + .project-caption { margin-top: 12px; }
+    .project-caption + :is(.project-subtitle, .project-desc) { margin-top: clamp(32px, 6vh, 56px); }
     .shot figcaption {
       margin-top: 12px;
       max-width: 60ch;
@@ -1275,6 +1301,9 @@
 
         </div>
       </div>
+      <footer class="page-footer" hidden>
+        <p>¯\_(ツ)_/¯ You have reached the footer.</p>
+      </footer>
     </section>
 
     <section class="page" id="page-projects" data-page="projects" aria-labelledby="title-projects">
@@ -1318,6 +1347,9 @@
           </li>
         </ul>
       </div>
+      <footer class="page-footer" hidden>
+        <p>¯\_(ツ)_/¯ You have reached the footer.</p>
+      </footer>
     </section>
 
     <!-- ===== project: Amazon OpenSearch Service Agentic ===== -->
@@ -1531,7 +1563,22 @@
             </li>
           </ul>
         </section>
+        <nav class="project-nav project-nav--bottom" aria-label="More projects">
+          <a class="back-link" href="#projects">
+            <!-- Phosphor Icons (Light): arrow-left — MIT -->
+            <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M222,128a6,6,0,0,1-6,6H54.49l61.75,61.76a6,6,0,1,1-8.48,8.48l-72-72a6,6,0,0,1,0-8.48l72-72a6,6,0,0,1,8.48,8.48L54.49,122H216A6,6,0,0,1,222,128Z"/></svg>
+            All projects
+          </a>
+          <a class="next-link" href="#projects/olly-agent" aria-label="Next project: Olly Agent">
+            Next
+            <!-- Phosphor Icons (Light): arrow-right — MIT -->
+            <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z"/></svg>
+          </a>
+        </nav>
       </div>
+      <footer class="page-footer" hidden>
+        <p>¯\_(ツ)_/¯ You have reached the footer.</p>
+      </footer>
     </section>
 
     <!-- ===== project: Olly Agent ===== -->
@@ -1761,7 +1808,22 @@
           <!-- screenshots and clips go here; copy a <li> from the projects above
                (single image: figure.shot > img; clips: figure.shot > ul.clips) -->
         </ol>
+        <nav class="project-nav project-nav--bottom" aria-label="More projects">
+          <a class="back-link" href="#projects">
+            <!-- Phosphor Icons (Light): arrow-left — MIT -->
+            <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M222,128a6,6,0,0,1-6,6H54.49l61.75,61.76a6,6,0,1,1-8.48,8.48l-72-72a6,6,0,0,1,0-8.48l72-72a6,6,0,0,1,8.48,8.48L54.49,122H216A6,6,0,0,1,222,128Z"/></svg>
+            All projects
+          </a>
+          <a class="next-link" href="#projects/ai-search" aria-label="Next project: AI Search">
+            Next
+            <!-- Phosphor Icons (Light): arrow-right — MIT -->
+            <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z"/></svg>
+          </a>
+        </nav>
       </div>
+      <footer class="page-footer" hidden>
+        <p>¯\_(ツ)_/¯ You have reached the footer.</p>
+      </footer>
     </section>
     <!-- ===== project: AI Search ===== -->
     <section class="page page--project" id="page-project-ai-search" data-page="projects/ai-search" aria-labelledby="title-project-ai-search">
@@ -1835,7 +1897,22 @@
             </ul>
           </li>
         </ol>
+        <nav class="project-nav project-nav--bottom" aria-label="More projects">
+          <a class="back-link" href="#projects">
+            <!-- Phosphor Icons (Light): arrow-left — MIT -->
+            <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M222,128a6,6,0,0,1-6,6H54.49l61.75,61.76a6,6,0,1,1-8.48,8.48l-72-72a6,6,0,0,1,0-8.48l72-72a6,6,0,0,1,8.48,8.48L54.49,122H216A6,6,0,0,1,222,128Z"/></svg>
+            All projects
+          </a>
+          <a class="next-link" href="#projects/oui-builder" aria-label="Next project: OUI Builder">
+            Next
+            <!-- Phosphor Icons (Light): arrow-right — MIT -->
+            <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z"/></svg>
+          </a>
+        </nav>
       </div>
+      <footer class="page-footer" hidden>
+        <p>¯\_(ツ)_/¯ You have reached the footer.</p>
+      </footer>
     </section>
 
     <!-- ===== project: OUI Builder ===== -->
@@ -1866,42 +1943,45 @@
         <ol class="shots">
           <li>
             <figure class="shot">
-              <img src="projects/oui-builder/0.webp?v=1" alt="OUI Page Builder home in dark mode: “What page do you want to build?” with a prompt box, the OUI version picker and a list of recent pages" width="2000" height="1345" loading="lazy" decoding="async">
-              <figcaption>Caption placeholder for screenshot 1.</figcaption>
+              <button class="clip" type="button" data-full="projects/oui-builder/videos/builder-1-2.mp4?v=1796972676" aria-label="Expand clip: builder 1">
+                <video class="project-video" src="projects/oui-builder/videos/builder-1-2-small.mp4?v=1796972676" poster="projects/oui-builder/videos/builder-1-2.jpg?v=1796972676" width="1280" height="818" muted playsinline preload="none" aria-hidden="true"></video>
+                <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
+              </button>
             </figure>
           </li>
           <li>
             <figure class="shot">
-              <img src="projects/oui-builder/1.webp?v=1" alt="Building a Discover Logs page in chat: the conversation and version history on the left, the generated page with a histogram and log table on the right" width="2000" height="1345" loading="lazy" decoding="async">
-              <figcaption>Caption placeholder for screenshot 2.</figcaption>
+              <button class="clip" type="button" data-full="projects/oui-builder/videos/builder-2-2.mp4?v=1796973970" aria-label="Expand clip: builder 2">
+                <video class="project-video" src="projects/oui-builder/videos/builder-2-2-small.mp4?v=1796973970" poster="projects/oui-builder/videos/builder-2-2.jpg?v=1796973970" width="1280" height="818" muted playsinline preload="none" aria-hidden="true"></video>
+                <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
+              </button>
             </figure>
           </li>
           <li>
             <figure class="shot">
-              <img src="projects/oui-builder/2.webp?v=1" alt="The generated Discover Logs page with the chat hidden, showing the index pattern, search, time picker, fields list, histogram and documents table" width="2000" height="1345" loading="lazy" decoding="async">
-              <figcaption>Caption placeholder for screenshot 3.</figcaption>
-            </figure>
-          </li>
-          <li>
-            <figure class="shot">
-              <img class="is-light" src="projects/oui-builder/3.webp?v=1" alt="The same Discover Logs page and chat in the light theme" width="2000" height="1345" loading="lazy" decoding="async">
-              <figcaption>Caption placeholder for screenshot 4.</figcaption>
-            </figure>
-          </li>
-          <li>
-            <figure class="shot">
-              <img src="projects/oui-builder/4.webp?v=1" alt="Home with the OUI v9 theme: the Start from an example menu listing example pages and a Surprise me option" width="2000" height="1345" loading="lazy" decoding="async">
-              <figcaption>Caption placeholder for screenshot 5.</figcaption>
-            </figure>
-          </li>
-          <li>
-            <figure class="shot">
-              <img src="projects/oui-builder/5.webp?v=1" alt="The Discover Logs page rendered with OUI v9 dark instead of the Delight theme" width="2000" height="1345" loading="lazy" decoding="async">
-              <figcaption>Caption placeholder for screenshot 6.</figcaption>
+              <button class="clip is-light" type="button" data-full="projects/oui-builder/videos/builder-3-2.mp4?v=1796974258" aria-label="Expand clip: builder 3">
+                <video class="project-video" src="projects/oui-builder/videos/builder-3-2-small.mp4?v=1796974258" poster="projects/oui-builder/videos/builder-3-2.jpg?v=1796974258" width="1280" height="818" muted playsinline preload="none" aria-hidden="true"></video>
+                <span class="clip-icon" aria-hidden="true"><!-- Phosphor Icons (Light): arrows-out — MIT --><svg viewBox="0 0 256 256" fill="currentColor"><path d="M214,48V96a6,6,0,0,1-12,0V62.48l-45.76,45.76a6,6,0,0,1-8.48-8.48L193.52,54H160a6,6,0,0,1,0-12h48A6,6,0,0,1,214,48ZM99.76,147.76,54,193.52V160a6,6,0,0,0-12,0v48a6,6,0,0,0,6,6H96a6,6,0,0,0,0-12H62.48l45.76-45.76a6,6,0,0,0-8.48-8.48Z"/></svg></span>
+              </button>
             </figure>
           </li>
         </ol>
+        <nav class="project-nav project-nav--bottom" aria-label="More projects">
+          <a class="back-link" href="#projects">
+            <!-- Phosphor Icons (Light): arrow-left — MIT -->
+            <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M222,128a6,6,0,0,1-6,6H54.49l61.75,61.76a6,6,0,1,1-8.48,8.48l-72-72a6,6,0,0,1,0-8.48l72-72a6,6,0,0,1,8.48,8.48L54.49,122H216A6,6,0,0,1,222,128Z"/></svg>
+            All projects
+          </a>
+          <a class="next-link" href="#projects/opensearch-agentic" aria-label="Next project: OpenSearch Agentic">
+            Next
+            <!-- Phosphor Icons (Light): arrow-right — MIT -->
+            <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M220.24,132.24l-72,72a6,6,0,0,1-8.48-8.48L201.51,134H40a6,6,0,0,1,0-12H201.51L139.76,60.24a6,6,0,0,1,8.48-8.48l72,72A6,6,0,0,1,220.24,132.24Z"/></svg>
+          </a>
+        </nav>
       </div>
+      <footer class="page-footer" hidden>
+        <p>¯\_(ツ)_/¯ You have reached the footer.</p>
+      </footer>
     </section>
     <!-- ===== Connect: "Say hello" form. It posts to Web3Forms, which emails
          it on (WEB3FORMS_KEY in the script holds the form's access key). ===== -->
@@ -1939,6 +2019,9 @@
             <li><a href="#" target="_blank" rel="noopener noreferrer" data-todo>Instagram</a></li>
           </ul>
       </div>
+      <footer class="page-footer" hidden>
+        <p>¯\_(ツ)_/¯ You have reached the footer.</p>
+      </footer>
     </section>
   </main>
 
@@ -3272,8 +3355,13 @@
       }
       document.querySelectorAll('.clip').forEach(btn => btn.addEventListener('click', () => {
         opener = btn;
-        const list = btn.closest('.clips');
-        group = list ? [...list.querySelectorAll('.clip')] : [btn];
+        // a clip steps through its own row of clips; clips that sit on their
+        // own in a stack or grid step through the others loose in that list
+        const row = btn.closest('.clips');
+        const list = row || btn.closest('.shots, .shot-grid');
+        group = !list ? [btn]
+          : row ? [...row.querySelectorAll('.clip')]
+          : [...list.querySelectorAll('.clip')].filter(c => !c.closest('.clips') && c.closest('.shots, .shot-grid') === list);
         idx = group.indexOf(btn);
         const multi = group.length > 1;
         prev.hidden = next.hidden = count.hidden = !multi;
@@ -3946,6 +4034,28 @@
           location.hash = '#projects';
         }
       });
+    })();
+
+    // ---- footer only on pages that scroll: measured without it, so showing
+    // it can't be what makes the page scroll. Re-checked on resize and as
+    // content (images, clips) changes size.
+    (() => {
+      const pages = [...document.querySelectorAll('.page')].filter(p => p.querySelector(':scope > .page-footer'));
+      function check(page) {
+        const foot = page.querySelector(':scope > .page-footer');
+        foot.hidden = true;
+        foot.hidden = !(page.scrollHeight > page.clientHeight + 1);
+      }
+      let queued = 0;
+      const checkAll = () => {
+        cancelAnimationFrame(queued);
+        queued = requestAnimationFrame(() => pages.forEach(check));
+      };
+      const ro = new ResizeObserver(checkAll);
+      pages.forEach(p => { const inner = p.querySelector('.page-inner'); if (inner) ro.observe(inner); });
+      window.addEventListener('resize', checkAll);
+      window.addEventListener('hashchange', checkAll);
+      checkAll();
     })();
 
     window.addEventListener('hashchange', () => { route(false); viaNext = false; });

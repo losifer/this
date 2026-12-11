@@ -5,6 +5,8 @@
 //   swift tools/encode-video.swift in.mov out.mp4 [maxWidth=1920] [kbps=3000]
 //
 // Also writes out.jpg, the first frame, for the <video> poster.
+// With ENCODE_PROGRESS=1 set, prints "progress 0.42" lines while encoding
+// (the dev server's edit mode uses them for its progress bar).
 import AVFoundation
 import AppKit
 
@@ -54,11 +56,18 @@ reader.startReading()
 writer.startWriting()
 writer.startSession(atSourceTime: .zero)
 
+let total = asset.duration.seconds
+let reportProgress = ProcessInfo.processInfo.environment["ENCODE_PROGRESS"] == "1" && total > 0
+var lastShown = -1
 let done = DispatchSemaphore(value: 0)
 input.requestMediaDataWhenReady(on: DispatchQueue(label: "encode")) {
     while input.isReadyForMoreMediaData {
         if let buf = out.copyNextSampleBuffer() {
             input.append(buf)
+            if reportProgress {
+                let pct = Int(CMSampleBufferGetPresentationTimeStamp(buf).seconds / total * 100)
+                if pct != lastShown { lastShown = pct; print("progress \(Double(min(pct, 100)) / 100)"); fflush(stdout) }
+            }
         } else {
             input.markAsFinished()
             writer.finishWriting { done.signal() }
